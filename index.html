@@ -1,0 +1,2549 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LE-2026">
+<meta name="mobile-web-app-capable" content="yes">
+<title>LE-2026 · Protocolo</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #0a0a0b;
+  --bg-elev-1: #131316;
+  --bg-elev-2: #1b1b1f;
+  --bg-elev-3: #232328;
+  --border: #2a2a30;
+  --border-bright: #3a3a42;
+  --accent: #c8ff00;
+  --accent-dim: #8aaa00;
+  --accent-glow: rgba(200, 255, 0, 0.15);
+  --warning: #ff5e3a;
+  --warning-dim: #c44826;
+  --text: #f5f5f0;
+  --text-muted: #888892;
+  --text-faint: #4a4a52;
+  --good: #4ade80;
+  --bad: #ef4444;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  min-height: 100vh;
+  overscroll-behavior-y: contain;
+}
+
+body {
+  padding-top: var(--safe-top);
+  padding-bottom: calc(76px + var(--safe-bottom));
+  position: relative;
+}
+
+/* Background grain */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+  opacity: 0.025;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app { position: relative; z-index: 1; }
+
+/* ============ HEADER ============ */
+.header {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(10,10,11,0.95) 100%);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.brand {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.day-stamp {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+.greeting {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 32px;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.greeting span {
+  color: var(--accent);
+  font-style: italic;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.subtitle strong {
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+/* ============ DAY SELECTOR ============ */
+.day-selector {
+  display: flex;
+  gap: 6px;
+  padding: 12px 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--bg-elev-1);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 109px;
+  z-index: 49;
+}
+
+.day-selector::-webkit-scrollbar { display: none; }
+
+.day-btn {
+  flex: 0 0 auto;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 56px;
+  gap: 2px;
+}
+
+.day-btn .day-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.day-btn.today {
+  border-color: var(--accent-dim);
+}
+
+.day-btn.today::after {
+  content: 'HOY';
+  position: absolute;
+  font-size: 8px;
+  background: var(--accent);
+  color: var(--bg);
+  padding: 1px 4px;
+  border-radius: 2px;
+  margin-top: -45px;
+  margin-left: 30px;
+  font-weight: 800;
+}
+
+.day-btn.active {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+
+.day-btn.active .day-num { color: var(--bg); }
+
+/* ============ MAIN CONTENT ============ */
+main {
+  padding: 20px;
+  min-height: calc(100vh - 200px);
+}
+
+.section-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-title small {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+.tab-content { display: none; }
+.tab-content.active {
+  display: block;
+  animation: fadeUp 0.3s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ CARDS ============ */
+.card {
+  background: var(--bg-elev-1);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.card-header {
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.card-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-glow);
+  padding: 5px 9px;
+  border-radius: 6px;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.card-title {
+  flex: 1;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+
+.card-title small {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  margin-top: 2px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.card.completed { border-color: var(--accent-dim); }
+.card.completed .card-title { color: var(--text-muted); text-decoration: line-through; }
+
+.chevron {
+  color: var(--text-muted);
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+.card.expanded .chevron { transform: rotate(180deg); }
+
+.card-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease;
+}
+
+.card.expanded .card-body { max-height: 2000px; }
+
+.card-body-inner {
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+
+/* ============ INGREDIENTS ============ */
+.ingredient {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--border);
+}
+
+.ingredient:last-child { border-bottom: none; }
+
+.ing-info { flex: 1; min-width: 0; }
+.ing-name {
+  font-weight: 600;
+  font-size: 13.5px;
+  margin-bottom: 2px;
+}
+
+.ing-detail {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.02em;
+}
+
+.ing-cooking {
+  display: block;
+  font-size: 11px;
+  color: var(--accent-dim);
+  margin-top: 3px;
+  font-family: 'Manrope', sans-serif;
+  font-style: italic;
+}
+
+/* ============ MACROS ============ */
+.macros {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.macro {
+  background: var(--bg-elev-2);
+  padding: 8px 4px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.macro-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.macro-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.macro.kcal .macro-value { color: var(--accent); }
+
+/* ============ DAILY TOTALS ============ */
+.day-totals {
+  background: linear-gradient(135deg, var(--bg-elev-2) 0%, var(--bg-elev-1) 100%);
+  border: 1px solid var(--border-bright);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.day-totals::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, var(--accent-glow), transparent 70%);
+  pointer-events: none;
+}
+
+.totals-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  position: relative;
+}
+
+.totals-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  position: relative;
+}
+
+.totals-grid .macro { background: rgba(0,0,0,0.3); }
+.totals-grid .macro-value { font-size: 18px; }
+
+/* ============ WORKOUT EXERCISE CARDS ============ */
+.workout-day-info {
+  background: var(--bg-elev-1);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.workout-day-info .icon {
+  width: 42px;
+  height: 42px;
+  background: var(--accent);
+  color: var(--bg);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.workout-day-info .details { flex: 1; }
+.workout-day-info .day-name {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+
+.workout-day-info .day-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.exercise-card {
+  background: var(--bg-elev-1);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+.exercise-header {
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.exercise-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: var(--bg-elev-3);
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.exercise-tag.heavy {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.exercise-tag.iso {
+  background: var(--warning);
+  color: white;
+}
+
+.exercise-info { flex: 1; min-width: 0; }
+.exercise-name {
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+
+.exercise-spec {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.exercise-spec strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Set tracker */
+.sets-grid {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+
+.set-btn {
+  flex: 1;
+  min-width: 40px;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 12px 6px;
+  border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.set-btn.done {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+
+.set-btn:active { transform: scale(0.95); }
+
+.exercise-notes {
+  padding: 0 14px 14px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-style: italic;
+  line-height: 1.5;
+}
+
+/* ============ TIMER ============ */
+.timer-fab {
+  position: fixed;
+  bottom: calc(86px + var(--safe-bottom));
+  right: 16px;
+  z-index: 100;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border-bright);
+  border-radius: 14px;
+  padding: 10px 14px;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  cursor: pointer;
+  animation: timerPop 0.3s ease;
+}
+
+.timer-fab.active { display: flex; }
+.timer-fab.alert {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+  animation: shake 0.4s infinite;
+}
+
+@keyframes timerPop {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+.timer-display {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.timer-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.timer-fab.alert .timer-label { color: var(--bg); }
+
+/* ============ SHOPPING ============ */
+.category-block {
+  margin-bottom: 22px;
+}
+
+.category-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.category-icon {
+  font-size: 18px;
+}
+
+.category-name {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  flex: 1;
+}
+
+.category-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.shop-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg-elev-1);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.shop-item.bought {
+  background: transparent;
+  border-color: var(--border);
+  opacity: 0.45;
+}
+
+.shop-item.bought .shop-name { text-decoration: line-through; }
+
+.checkbox {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--border-bright);
+  border-radius: 6px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  background: transparent;
+}
+
+.shop-item.bought .checkbox {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.shop-item.bought .checkbox::after {
+  content: '✓';
+  color: var(--bg);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.shop-info { flex: 1; min-width: 0; }
+.shop-name { font-weight: 600; font-size: 14px; }
+.shop-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.shop-fn {
+  font-size: 10.5px;
+  color: var(--text-faint);
+  font-style: italic;
+  margin-top: 3px;
+}
+
+/* ============ HOY (TODAY) TAB ============ */
+.hero-status {
+  background: linear-gradient(135deg, var(--bg-elev-2) 0%, var(--bg-elev-1) 100%);
+  border: 1px solid var(--border-bright);
+  border-radius: 18px;
+  padding: 22px;
+  margin-bottom: 18px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-status::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 250px;
+  height: 250px;
+  background: radial-gradient(circle, var(--accent-glow), transparent 60%);
+  pointer-events: none;
+}
+
+.hero-stat {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 18px;
+}
+
+.hero-num {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 56px;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.hero-num .unit {
+  font-size: 20px;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+
+.hero-target {
+  text-align: right;
+}
+
+.hero-target-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--accent);
+}
+
+.hero-target-label {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.progress-container {
+  position: relative;
+  margin-top: 8px;
+}
+
+.progress-bar {
+  height: 8px;
+  background: var(--bg-elev-3);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Quick actions */
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.quick-card {
+  background: var(--bg-elev-1);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.quick-card:active { transform: scale(0.97); }
+
+.quick-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--bg-elev-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+.quick-card.workout .quick-icon { background: var(--accent); color: var(--bg); }
+.quick-card.diet .quick-icon { background: var(--warning); color: white; }
+.quick-card.hydration .quick-icon { background: #2196f3; color: white; }
+.quick-card.shop .quick-icon { background: #9c27b0; color: white; }
+
+.quick-label {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  margin-bottom: 4px;
+}
+
+.quick-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Hydration tracker */
+.water-tracker {
+  background: var(--bg-elev-1);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.water-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.water-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.water-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.water-cells {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 5px;
+}
+
+.water-cell {
+  aspect-ratio: 1;
+  background: var(--bg-elev-3);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.water-cell.filled {
+  background: linear-gradient(180deg, #1d4ed8, #3b82f6);
+  box-shadow: inset 0 0 8px rgba(59,130,246,0.5);
+}
+
+.water-cell:active { transform: scale(0.9); }
+
+/* Meds reminder */
+.meds-reminder {
+  background: linear-gradient(135deg, rgba(255,94,58,0.1), rgba(255,94,58,0.05));
+  border: 1px solid rgba(255,94,58,0.3);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.meds-icon {
+  width: 32px;
+  height: 32px;
+  background: var(--warning);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.meds-info {
+  flex: 1;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.meds-info strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 3px;
+  color: var(--warning);
+}
+
+/* ============ PROGRESO ============ */
+.weight-card {
+  background: var(--bg-elev-1);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+.weight-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.weight-input {
+  flex: 1;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.weight-input:focus { border-color: var(--accent); }
+
+.weight-btn {
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+.weight-btn:active { transform: scale(0.97); }
+
+/* Trajectory chart - shows expected (dashed) vs real (filled) */
+.trajectory-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 200px;
+  padding: 24px 0 28px;
+  position: relative;
+}
+
+.traj-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  position: relative;
+  min-width: 0;
+}
+
+.traj-bar-wrap {
+  width: 100%;
+  height: calc(100% - 8px);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+}
+
+.traj-expected {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 70%;
+  background: transparent;
+  border: 1.5px dashed var(--text-faint);
+  border-radius: 3px 3px 0 0;
+  z-index: 1;
+}
+
+.traj-real {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  background: linear-gradient(180deg, var(--accent), var(--accent-dim));
+  border-radius: 3px 3px 0 0;
+  z-index: 2;
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+.traj-real.future {
+  background: var(--bg-elev-3);
+  box-shadow: none;
+}
+
+.traj-label {
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.traj-value-real {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.traj-col.is-today::before {
+  content: 'HOY';
+  position: absolute;
+  top: -36px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--accent);
+  color: var(--bg);
+  font-family: 'Manrope', sans-serif;
+  font-size: 8px;
+  font-weight: 800;
+  padding: 2px 5px;
+  border-radius: 3px;
+  letter-spacing: 0.05em;
+  z-index: 5;
+}
+
+.chart {
+  height: 180px;
+  position: relative;
+  padding: 10px 0;
+}
+
+.chart-bars {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  gap: 6px;
+}
+
+.chart-bar {
+  flex: 1;
+  background: linear-gradient(180deg, var(--accent), var(--accent-dim));
+  border-radius: 4px 4px 0 0;
+  position: relative;
+  min-height: 4px;
+  transition: all 0.3s ease;
+}
+
+.chart-bar-label {
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+.chart-bar-value {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.weight-list {
+  margin-top: 30px;
+}
+
+.weight-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.weight-row:last-child { border-bottom: none; }
+
+.weight-row .date { font-size: 12px; color: var(--text-muted); }
+.weight-row .kg { font-size: 14px; font-weight: 700; }
+.weight-row .delta { font-size: 11px; padding: 2px 6px; border-radius: 4px; }
+.weight-row .delta.down { background: rgba(74,222,128,0.15); color: var(--good); }
+.weight-row .delta.up { background: rgba(239,68,68,0.15); color: var(--bad); }
+
+/* ============ BOTTOM TAB NAV ============ */
+.tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(10,10,11,0.85);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  z-index: 100;
+  padding-bottom: var(--safe-bottom);
+}
+
+.tab {
+  background: transparent;
+  border: none;
+  color: var(--text-faint);
+  padding: 12px 6px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  transition: color 0.2s ease;
+  position: relative;
+}
+
+.tab svg { width: 22px; height: 22px; transition: transform 0.2s ease; }
+
+.tab.active { color: var(--accent); }
+.tab.active svg { transform: scale(1.1); }
+
+.tab.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 0 0 2px 2px;
+}
+
+/* ============ EMPTY STATES ============ */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+
+.empty-state-emoji {
+  font-size: 36px;
+  margin-bottom: 12px;
+  display: block;
+}
+
+/* ============ RULES (rest day) ============ */
+.rest-day {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--bg-elev-1);
+  border: 1px dashed var(--border-bright);
+  border-radius: 16px;
+}
+
+.rest-emoji {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.rest-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+
+.rest-desc {
+  color: var(--text-muted);
+  font-size: 13px;
+  max-width: 280px;
+  margin: 0 auto;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: calc(100px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--accent);
+  color: var(--bg);
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 13px;
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 24px rgba(200,255,0,0.3);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <header class="header">
+    <div class="header-top">
+      <div class="brand">LE-2026 · Protocolo</div>
+      <div class="day-stamp" id="today-stamp">— —</div>
+    </div>
+    <div class="greeting">A trabajar, <span>Luis</span>.</div>
+    <div class="subtitle" id="subtitle">Meta: <strong>100kg → 88kg</strong> · 20 jul 2026</div>
+  </header>
+
+  <div class="day-selector" id="day-selector"></div>
+
+  <main>
+    <!-- HOY -->
+    <section class="tab-content active" id="tab-hoy">
+      <div class="hero-status">
+        <div class="hero-stat">
+          <div>
+            <div class="hero-num"><span id="current-weight">100</span><span class="unit">kg</span></div>
+            <div class="hero-target-label" style="text-align:left;margin-top:6px">Peso actual</div>
+          </div>
+          <div class="hero-target">
+            <div class="hero-target-num">88.0kg</div>
+            <div class="hero-target-label">Objetivo</div>
+          </div>
+        </div>
+        <div class="progress-container">
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+          <div class="progress-meta">
+            <span id="progress-text">0% completado</span>
+            <span id="weeks-left">— semanas</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="meds-reminder">
+        <div class="meds-icon">💊</div>
+        <div class="meds-info">
+          <strong>Medicación del día</strong>
+          <span id="meds-status">7AM Tradea · 7PM Topiramato + Desvenlafaxina</span>
+        </div>
+      </div>
+
+      <div class="water-tracker">
+        <div class="water-header">
+          <div class="water-title">💧 Hidratación</div>
+          <div class="water-count"><span id="water-count">0</span>/8 vasos · <span id="water-liters">0L</span>/4L</div>
+        </div>
+        <div class="water-cells" id="water-cells"></div>
+      </div>
+
+      <div class="quick-grid">
+        <div class="quick-card workout" onclick="goTab('entreno')">
+          <div class="quick-icon">⚡</div>
+          <div class="quick-label">Entreno hoy</div>
+          <div class="quick-meta" id="quick-workout">— —</div>
+        </div>
+        <div class="quick-card diet" onclick="goTab('dieta')">
+          <div class="quick-icon">🍳</div>
+          <div class="quick-label">Próxima comida</div>
+          <div class="quick-meta" id="quick-meal">— —</div>
+        </div>
+        <div class="quick-card hydration">
+          <div class="quick-icon">💧</div>
+          <div class="quick-label">Agua restante</div>
+          <div class="quick-meta" id="quick-water">4.0L</div>
+        </div>
+        <div class="quick-card shop" onclick="goTab('super')">
+          <div class="quick-icon">🛒</div>
+          <div class="quick-label">Súper</div>
+          <div class="quick-meta" id="quick-shop">— pendientes</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIETA -->
+    <section class="tab-content" id="tab-dieta">
+      <div class="section-title">
+        Dieta <small id="diet-day-label">— DOMINGO —</small>
+      </div>
+      <div class="day-totals">
+        <div class="totals-label">Totales del día</div>
+        <div class="totals-grid">
+          <div class="macro"><div class="macro-label">Prot</div><div class="macro-value" id="tot-p">— g</div></div>
+          <div class="macro"><div class="macro-label">Carb</div><div class="macro-value" id="tot-c">— g</div></div>
+          <div class="macro"><div class="macro-label">Grasa</div><div class="macro-value" id="tot-g">— g</div></div>
+          <div class="macro kcal"><div class="macro-label">Kcal</div><div class="macro-value" id="tot-k">—</div></div>
+        </div>
+      </div>
+      <div id="meals-list"></div>
+    </section>
+
+    <!-- ENTRENO -->
+    <section class="tab-content" id="tab-entreno">
+      <div class="section-title">
+        Entreno <small id="train-day-label">— DOMINGO —</small>
+      </div>
+      <div id="workout-content"></div>
+    </section>
+
+    <!-- SÚPER -->
+    <section class="tab-content" id="tab-super">
+      <div class="section-title">
+        Lista del Súper <small id="shop-progress">0/—</small>
+      </div>
+      <div id="shop-list"></div>
+    </section>
+
+    <!-- PROGRESO -->
+    <section class="tab-content" id="tab-progreso">
+      <div class="section-title">Progreso <small id="progreso-subtitle">— —</small></div>
+
+      <div class="weight-card">
+        <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:15px;margin-bottom:10px">
+          Registrar peso de hoy
+        </div>
+        <div class="weight-form">
+          <input type="number" step="0.1" class="weight-input" id="weight-input" placeholder="kg" min="50" max="200">
+          <button class="weight-btn" onclick="logWeight()">Guardar</button>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:8px;font-style:italic">
+          💡 Pésate los domingos en ayunas, post-baño, sin ropa.
+        </div>
+      </div>
+
+      <!-- TRAYECTORIA ESPERADA VS. REAL -->
+      <div class="weight-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:15px">
+            Trayectoria 11 semanas
+          </div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-muted)">
+            100 → 88 kg
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div style="display:flex;gap:14px;margin-bottom:14px;font-size:11px">
+          <div style="display:flex;align-items:center;gap:6px">
+            <div style="width:12px;height:12px;background:var(--accent);border-radius:3px"></div>
+            <span style="color:var(--text-muted)">Real</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <div style="width:12px;height:12px;background:transparent;border:1.5px dashed var(--text-muted);border-radius:3px"></div>
+            <span style="color:var(--text-muted)">Esperado</span>
+          </div>
+        </div>
+
+        <div class="trajectory-chart" id="trajectory-chart"></div>
+      </div>
+
+      <!-- HISTORIAL -->
+      <div class="weight-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:15px">
+            Historial
+          </div>
+          <div id="historial-count" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-muted)">
+            0 registros
+          </div>
+        </div>
+        <div id="weight-history"></div>
+      </div>
+
+      <!-- BACKUP / EXPORT -->
+      <div class="weight-card">
+        <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:15px;margin-bottom:10px">
+          Respaldo de datos
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.4">
+          Exporta tus datos para guardarlos en Drive/correo. Si reinstalas Chrome o cambias de teléfono, podrás restaurarlos aquí.
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="weight-btn" style="flex:1;background:var(--bg-elev-3);color:var(--text);min-width:130px" onclick="exportData()">📥 Exportar</button>
+          <button class="weight-btn" style="flex:1;background:var(--bg-elev-3);color:var(--text);min-width:130px" onclick="document.getElementById('import-file').click()">📤 Importar</button>
+          <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+        </div>
+        <button class="weight-btn" style="margin-top:8px;width:100%;background:transparent;color:var(--bad);border:1px solid var(--bad)" onclick="resetAllData()">🗑️ Borrar todos los datos</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- TIMER FAB -->
+  <div class="timer-fab" id="timer-fab" onclick="stopTimer()">
+    <div>
+      <div class="timer-label">Descanso</div>
+      <div class="timer-display" id="timer-display">02:00</div>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <nav class="tabbar">
+    <button class="tab active" data-tab="hoy">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Hoy
+    </button>
+    <button class="tab" data-tab="dieta">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+      Dieta
+    </button>
+    <button class="tab" data-tab="entreno">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      Entreno
+    </button>
+    <button class="tab" data-tab="super">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      Súper
+    </button>
+    <button class="tab" data-tab="progreso">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+      Progreso
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// =============== DATA ===============
+const DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const DIAS_SHORT = ['DOM','LUN','MAR','MIE','JUE','VIE','SAB'];
+
+const DIET = {
+  'Lunes': {
+    totales: { p: 259, c: 172, g: 37, k: 2098 },
+    comidas: [
+      { hora: '7:00', titulo: 'Comida 1 — Post-entreno + Tradea',
+        ingredientes: [
+          { n: 'Claras de huevo líquidas', d: '250 ml (~8 claras)', c: 'Air Fryer 180°C / 10 min con paprika' },
+          { n: 'Huevo entero', d: '1 unidad', c: 'Al mismo molde' },
+          { n: 'Avena en hojuelas', d: '150 g cocida (60 g cruda)', c: 'Hervida con canela, 5 min' },
+          { n: 'Plátano Tabasco', d: '1 mediano', c: 'Crudo en rodajas' }
+        ], p: 50, cb: 65, g: 6, k: 510 },
+      { hora: '10:00', titulo: 'Comida 2',
+        ingredientes: [
+          { n: 'Pechuga de pollo', d: '200 g', c: 'Air Fryer 180°C / 20 min' },
+          { n: 'Brócoli', d: '150 g', c: 'Hervido 4 min' },
+          { n: 'Arroz blanco', d: '100 g cocido (35 g crudo)', c: 'Hervido' }
+        ], p: 60, cb: 32, g: 5, k: 413 },
+      { hora: '13:00', titulo: 'Comida 3',
+        ingredientes: [
+          { n: 'Pechuga de pollo', d: '180 g', c: 'Air Fryer 180°C / 18 min' },
+          { n: 'Camote', d: '150 g', c: 'Air Fryer 200°C / 22 min' },
+          { n: 'Calabacín o espinaca', d: '200 g', c: 'Air Fryer 180°C / 10 min' },
+          { n: 'Aguacate', d: '30 g (1/4)', c: 'Crudo' }
+        ], p: 54, cb: 37, g: 9, k: 445 },
+      { hora: '16:00', titulo: 'Comida 4',
+        ingredientes: [
+          { n: 'Yogurt griego natural', d: '250 g', c: 'Frío' },
+          { n: 'Avena cruda', d: '30 g', c: 'Mezclada' },
+          { n: 'Frutos rojos congelados', d: '100 g', c: 'Encima' },
+          { n: 'Chía', d: '10 g', c: 'Espolvoreada' },
+          { n: 'Almendras crudas', d: '10 g', c: 'Picadas' }
+        ], p: 40, cb: 30, g: 10, k: 380 },
+      { hora: '19:00', titulo: 'Comida 5 — Topiramato + Desvenlafaxina',
+        ingredientes: [
+          { n: 'Pechuga de pollo', d: '180 g', c: 'Air Fryer 180°C / 18 min' },
+          { n: 'Espárragos', d: '200 g', c: 'Air Fryer 180°C / 10 min' },
+          { n: 'Aguacate', d: '30 g', c: 'Crudo' }
+        ], p: 55, cb: 8, g: 7, k: 350 }
+    ]
+  },
+  'Martes': {
+    totales: { p: 252, c: 168, g: 44, k: 2115 },
+    comidas: [
+      { hora: '7:00', titulo: 'Comida 1 — Post-entreno + Tradea',
+        ingredientes: [
+          { n: 'Claras de huevo líquidas', d: '250 ml (~8 claras)', c: 'Air Fryer 180°C / 10 min' },
+          { n: 'Huevo entero', d: '1 unidad', c: 'Al mismo molde' },
+          { n: 'Avena en hojuelas', d: '150 g cocida (60 g cruda)', c: 'Hervida' },
+          { n: 'Plátano Tabasco', d: '1 mediano', c: 'Crudo' }
+        ], p: 50, cb: 65, g: 6, k: 510 },
+      { hora: '10:00', titulo: 'Comida 2',
+        ingredientes: [
+          { n: 'Yogurt griego natural', d: '300 g', c: 'Frío' },
+          { n: 'Avena cruda', d: '40 g', c: 'Mezclada' },
+          { n: 'Frutos rojos', d: '100 g', c: 'Sobre yogurt' },
+          { n: 'Almendras crudas', d: '15 g', c: 'Picadas' }
+        ], p: 38, cb: 35, g: 12, k: 410 },
+      { hora: '13:00', titulo: 'Comida 3 — Pescado blanco',
+        ingredientes: [
+          { n: 'Tilapia/basa/mero (filete)', d: '220 g', c: 'Air Fryer 180°C / 12 min con limón y eneldo' },
+          { n: 'Camote', d: '150 g', c: 'Air Fryer 200°C / 22 min con romero' },
+          { n: 'Espárragos', d: '150 g', c: 'Air Fryer 180°C / 9 min' },
+          { n: 'Aguacate', d: '30 g (1/4)', c: 'Crudo' }
+        ], p: 48, cb: 38, g: 10, k: 440 },
+      { hora: '16:00', titulo: 'Comida 4',
+        ingredientes: [
+          { n: 'Atún en agua (escurrido)', d: '2 latas (~280 g)', c: 'Sin cocción' },
+          { n: 'Espinacas + lechuga', d: '150 g', c: 'Crudo' },
+          { n: 'Pepino + jitomate cherry', d: '150 g', c: 'Crudo' },
+          { n: 'Aceite de oliva', d: '5 ml', c: 'Aliñar' },
+          { n: 'Tostadas de arroz', d: '2 unidades', c: 'Acompañar' }
+        ], p: 60, cb: 22, g: 7, k: 395 },
+      { hora: '19:00', titulo: 'Comida 5 — Topiramato + Desvenlafaxina',
+        ingredientes: [
+          { n: 'Pechuga de pollo', d: '180 g', c: 'Air Fryer 180°C / 18 min' },
+          { n: 'Calabacín + champiñones', d: '250 g', c: 'Air Fryer 180°C / 10 min' },
+          { n: 'Aguacate', d: '30 g', c: 'Crudo' }
+        ], p: 56, cb: 8, g: 9, k: 360 }
+    ]
+  },
+  'Miércoles': {
+    totales: { p: 233, c: 165, g: 42, k: 2040 },
+    comidas: [
+      { hora: '7:00', titulo: 'Comida 1 — Post-entreno + Tradea',
+        ingredientes: [
+          { n: 'Claras de huevo líquidas', d: '250 ml (~8 claras)', c: 'Air Fryer 180°C / 10 min' },
+          { n: 'Huevo entero', d: '1 unidad', c: 'Al mismo molde' },
+          { n: 'Avena en hojuelas', d: '150 g cocida (60 g cruda)', c: 'Hervida' },
+          { n: 'Plátano Tabasco', d: '1 mediano', c: 'Crudo' }
+        ], p: 50, cb: 65, g: 6, k: 510 },
+      { hora: '10:00', titulo: 'Comida 2',
+        ingredientes: [
+          { n: 'Queso cottage bajo en grasa', d: '200 g', c: 'Frío' },
+          { n: 'Avena cruda', d: '30 g', c: 'Mezclada' },
+          { n: 'Canela molida', d: '1 cdita', c: 'Espolvoreada' },
+          { n: 'Nueces mixtas', d: '15 g', c: 'Picadas' }
+        ], p: 35, cb: 30, g: 10, k: 370 },
+      { hora: '13:00', titulo: 'Comida 3 — Camarón',
+        ingredientes: [
+          { n: 'Camarón pelado', d: '220 g', c: 'Air Fryer 200°C / 8 min con ajo y limón' },
+          { n: 'Arroz blanco', d: '120 g cocido (40 g crudo)', c: 'Hervido' },
+          { n: 'Brócoli', d: '150 g', c: 'Air Fryer 180°C / 8 min' },
+          { n: 'Aceite de oliva', d: '5 ml', c: 'Sobre arroz' }
+        ], p: 48, cb: 38, g: 8, k: 430 },
+      { hora: '16:00', titulo: 'Comida 4',
+        ingredientes: [
+          { n: 'Pechuga de pollo', d: '170 g', c: 'Air Fryer 180°C / 17 min' },
+          { n: 'Espinaca + lechuga', d: '150 g', c: 'Crudo' },
+          { n: 'Pepino + jitomate', d: '100 g', c: 'Crudo' },
+          { n: 'Tortilla integral baja en carbos', d: '1 unidad', c: 'Acompañar' }
+        ], p: 50, cb: 22, g: 8, k: 380 },
+      { hora: '19:00', titulo: 'Comida 5 — Topiramato + Desvenlafaxina',
+        ingredientes: [
+          { n: 'Pescado blanco (filete)', d: '200 g', c: 'Air Fryer 180°C / 12 min con limón' },
+          { n: 'Ejotes', d: '200 g', c: 'Hervidos 6 min' },
+          { n: 'Aguacate', d: '30 g', c: 'Crudo' }
+        ], p: 50, cb: 10, g: 10, k: 350 }
+    ]
+  },
+  'Jueves': {
+    totales: { p: 258, c: 155, g: 45, k: 2095 },
+    comidas: [
+      { hora: '7:00', titulo: 'Comida 1 — Post-entreno + Tradea',
+        ingredientes: [
+          { n: 'Claras de huevo líquidas', d: '250 ml (~8 claras)', c: 'Air Fryer 180°C / 10 min' },
+          { n: 'Huevo entero', d: '1 unidad', c: 'Al mismo molde' },
+          { n: 'Avena en hojuelas', d: '150 g cocida (60 g cruda)', c: 'Hervida' },
+          { n: 'Plátano Tabasco', d: '1 mediano', c: 'Crudo' }
+        ], p: 50, cb: 65, g: 6, k: 510 },
+      { hora: '10:00', titulo: 'Comida 2',
+        ingredientes: [
+          { n: 'Yogurt griego natural', d: '300 g', c: 'Frío' },
+          { n: 'Chía', d: '10 g', c: 'Mezclada' },
+          { n: 'Frutos rojos', d: '100 g', c: 'Encima' },
+          { n: 'Almendras crudas', d: '15 g', c: 'Picadas' }
+        ], p: 38, cb: 25, g: 12, k: 370 },
+      { hora: '13:00', titulo: 'Comida 3 — Lomo de res',
+        ingredientes: [
+          { n: 'Lomo de res magro', d: '180 g', c: 'Air Fryer 200°C / 10 min (a punto)' },
+          { n: 'Camote', d: '150 g', c: 'Air Fryer 200°C / 22 min con romero' },
+          { n: 'Espinacas con ajo', d: '200 g', c: 'Air Fryer 180°C / 6 min' },
+          { n: 'Aceite de oliva', d: '5 ml', c: 'Para espinaca' }
+        ], p: 55, cb: 35, g: 12, k: 480 },
+      { hora: '16:00', titulo: 'Comida 4',
+        ingredientes: [
+          { n: 'Atún en agua (escurrido)', d: '2 latas (~280 g)', c: 'Sin cocción' },
+          { n: 'Pepino + jitomate cherry', d: '200 g', c: 'Crudo' },
+          { n: 'Tostadas de arroz', d: '2 unidades', c: 'Acompañar' },
+          { n: 'Mostaza Dijon', d: '1 cdita', c: 'Aderezo' }
+        ], p: 60, cb: 22, g: 7, k: 395 },
+      { hora: '19:00', titulo: 'Comida 5 — Topiramato + Desvenlafaxina',
+        ingredientes: [
+          { n: 'Pechuga de pollo', d: '180 g', c: 'Air Fryer 180°C / 18 min' },
+          { n: 'Champiñones + ejotes', d: '250 g', c: 'Air Fryer 180°C / 10 min' },
+          { n: 'Limón', d: '1/2 unidad', c: 'Aliñar' }
+        ], p: 55, cb: 8, g: 8, k: 340 }
+    ]
+  },
+  'Viernes': {
+    totales: { p: 228, c: 165, g: 43, k: 2030 },
+    comidas: [
+      { hora: '7:00', titulo: 'Comida 1 — Post-entreno + Tradea',
+        ingredientes: [
+          { n: 'Claras de huevo líquidas', d: '250 ml (~8 claras)', c: 'Air Fryer 180°C / 10 min' },
+          { n: 'Huevo entero', d: '1 unidad', c: 'Al mismo molde' },
+          { n: 'Avena en hojuelas', d: '150 g cocida (60 g cruda)', c: 'Hervida' },
+          { n: 'Plátano Tabasco', d: '1 mediano', c: 'Crudo' }
+        ], p: 50, cb: 65, g: 6, k: 510 },
+      { hora: '10:00', titulo: 'Comida 2',
+        ingredientes: [
+          { n: 'Queso cottage bajo en grasa', d: '200 g', c: 'Frío' },
+          { n: 'Avena cruda', d: '30 g', c: 'Mezclada' },
+          { n: 'Canela', d: '1 cdita', c: 'Espolvoreada' },
+          { n: 'Nueces mixtas', d: '15 g', c: 'Picadas' }
+        ], p: 35, cb: 30, g: 10, k: 370 },
+      { hora: '13:00', titulo: 'Comida 3 — Pescado blanco',
+        ingredientes: [
+          { n: 'Pescado blanco (filete)', d: '220 g', c: 'Air Fryer 180°C / 12 min con eneldo' },
+          { n: 'Arroz blanco', d: '120 g cocido (40 g crudo)', c: 'Hervido' },
+          { n: 'Espárragos', d: '150 g', c: 'Air Fryer 180°C / 9 min' },
+          { n: 'Aguacate', d: '30 g', c: 'Crudo' }
+        ], p: 48, cb: 38, g: 10, k: 440 },
+      { hora: '16:00', titulo: 'Comida 4',
+        ingredientes: [
+          { n: 'Pechuga de pollo', d: '170 g', c: 'Air Fryer 180°C / 17 min' },
+          { n: 'Lechuga + espinaca', d: '150 g', c: 'Crudo' },
+          { n: 'Tostadas de arroz', d: '2 unidades', c: 'Acompañar' },
+          { n: 'Vinagre de manzana + limón', d: 'Al gusto', c: 'Aderezo' }
+        ], p: 50, cb: 22, g: 7, k: 370 },
+      { hora: '19:00', titulo: 'Comida 5 — Topiramato + Desvenlafaxina',
+        ingredientes: [
+          { n: 'Camarón pelado', d: '200 g', c: 'Air Fryer 200°C / 8 min con ajo' },
+          { n: 'Calabacín', d: '200 g', c: 'Air Fryer 180°C / 10 min' },
+          { n: 'Aguacate', d: '30 g', c: 'Crudo' }
+        ], p: 45, cb: 10, g: 10, k: 340 }
+    ]
+  },
+  'Sábado': {
+    totales: { p: 232, c: 135, g: 48, k: 1960 },
+    comidas: [
+      { hora: '7:30', titulo: 'Comida 1 — Tradea (sin entreno previo)',
+        ingredientes: [
+          { n: 'Yogurt griego natural', d: '300 g', c: 'Frío' },
+          { n: 'Avena cruda', d: '40 g', c: 'Mezclada' },
+          { n: 'Plátano Tabasco', d: '1 mediano', c: 'Rebanado' },
+          { n: 'Chía', d: '10 g', c: 'Espolvoreada' },
+          { n: 'Canela', d: '1 cdita', c: 'Encima' }
+        ], p: 38, cb: 55, g: 10, k: 470 },
+      { hora: '10:30', titulo: 'Comida 2',
+        ingredientes: [
+          { n: 'Claras de huevo líquidas', d: '200 ml (~7 claras)', c: 'Air Fryer 180°C / 9 min' },
+          { n: 'Huevo entero', d: '1 unidad', c: 'Al mismo molde' },
+          { n: 'Tostadas de arroz', d: '2 unidades', c: 'Acompañar' }
+        ], p: 35, cb: 22, g: 8, k: 310 },
+      { hora: '13:30', titulo: 'Comida 3',
+        ingredientes: [
+          { n: 'Pechuga de pollo', d: '180 g', c: 'Air Fryer 180°C / 18 min con paprika' },
+          { n: 'Camote', d: '150 g', c: 'Air Fryer 200°C / 22 min' },
+          { n: 'Brócoli', d: '150 g', c: 'Air Fryer 180°C / 8 min' }
+        ], p: 54, cb: 35, g: 8, k: 430 },
+      { hora: '16:30', titulo: 'Comida 4',
+        ingredientes: [
+          { n: 'Atún en agua (escurrido)', d: '2 latas (~280 g)', c: 'Sin cocción' },
+          { n: 'Espinaca + lechuga + pepino', d: '200 g', c: 'Crudo' },
+          { n: 'Aguacate', d: '50 g (1/2)', c: 'Crudo' },
+          { n: 'Aceite de oliva', d: '5 ml', c: 'Aderezo' }
+        ], p: 55, cb: 15, g: 12, k: 410 },
+      { hora: '19:30', titulo: 'Comida 5 — Topiramato + Desvenlafaxina',
+        ingredientes: [
+          { n: 'Pescado blanco (filete)', d: '200 g', c: 'Air Fryer 180°C / 12 min' },
+          { n: 'Espárragos', d: '200 g', c: 'Air Fryer 180°C / 10 min' },
+          { n: 'Aceite de oliva', d: '5 ml', c: 'Aliñar' }
+        ], p: 50, cb: 8, g: 10, k: 340 }
+    ]
+  },
+  'Domingo': {
+    totales: { p: 239, c: 143, g: 50, k: 2010 },
+    comidas: [
+      { hora: '7:30', titulo: 'Comida 1 — Tradea',
+        ingredientes: [
+          { n: 'Claras de huevo líquidas', d: '250 ml (~8 claras)', c: 'Air Fryer 180°C / 10 min' },
+          { n: 'Huevo entero', d: '2 unidades', c: 'Al mismo molde' },
+          { n: 'Avena en hojuelas', d: '120 g cocida (50 g cruda)', c: 'Hervida con canela' },
+          { n: 'Plátano Tabasco', d: '1 mediano', c: 'Rebanado' }
+        ], p: 50, cb: 60, g: 12, k: 530 },
+      { hora: '10:30', titulo: 'Comida 2',
+        ingredientes: [
+          { n: 'Queso cottage bajo en grasa', d: '200 g', c: 'Frío' },
+          { n: 'Frutos rojos', d: '100 g', c: 'Encima' },
+          { n: 'Almendras crudas', d: '15 g', c: 'Picadas' },
+          { n: 'Chía', d: '10 g', c: 'Espolvoreada' }
+        ], p: 35, cb: 20, g: 12, k: 340 },
+      { hora: '13:30', titulo: 'Comida 3',
+        ingredientes: [
+          { n: 'Pechuga de pollo', d: '180 g', c: 'Air Fryer 180°C / 18 min' },
+          { n: 'Arroz blanco', d: '100 g cocido (35 g crudo)', c: 'Hervido' },
+          { n: 'Espinacas', d: '200 g', c: 'Air Fryer 180°C / 6 min' },
+          { n: 'Aguacate', d: '30 g', c: 'Crudo' }
+        ], p: 54, cb: 35, g: 10, k: 440 },
+      { hora: '16:30', titulo: 'Comida 4',
+        ingredientes: [
+          { n: 'Atún en agua (escurrido)', d: '2 latas (~280 g)', c: 'Sin cocción' },
+          { n: 'Pepino + jitomate cherry', d: '200 g', c: 'Crudo' },
+          { n: 'Tostadas de arroz', d: '2 unidades', c: 'Acompañar' },
+          { n: 'Limón + sal rosa', d: 'Al gusto', c: 'Aderezo' }
+        ], p: 55, cb: 20, g: 7, k: 380 },
+      { hora: '19:30', titulo: 'Comida 5 — Topiramato + Desvenlafaxina',
+        ingredientes: [
+          { n: 'Pescado blanco o camarón', d: '200 g', c: 'Air Fryer 180-200°C / 8-12 min' },
+          { n: 'Calabacín + champiñones', d: '250 g', c: 'Air Fryer 180°C / 10 min' },
+          { n: 'Aceite de oliva', d: '5 ml', c: 'Aliñar' }
+        ], p: 45, cb: 8, g: 9, k: 320 }
+    ]
+  }
+};
+
+const WORKOUTS = {
+  'Lunes': {
+    nombre: 'PUSH', enfoque: 'Pecho · Hombros · Tríceps',
+    bloques: [
+      { titulo: 'Bloque A — Compuestos pesados', tag: 'PESADO', tagClass: 'heavy',
+        ejercicios: [
+          { n: 'Press inclinado con mancuernas (30°)', sets: 4, reps: '8-10', rir: 'RIR 2', rest: 120, notas: 'Foco V-Taper. Codos 45° del torso, rango completo. Ejercicio prioritario.' },
+          { n: 'Press militar sentado con mancuernas', sets: 4, reps: '8-10', rir: 'RIR 2', rest: 120, notas: 'Espalda apoyada, no bloquear codos arriba.' },
+          { n: 'Press banca plano con barra', sets: 3, reps: '6-8', rir: 'RIR 2', rest: 150, notas: 'Escápulas retraídas, barra al esternón.' }
+        ]},
+      { titulo: 'Bloque B — Aislamiento', tag: 'AISLAR', tagClass: 'iso',
+        ejercicios: [
+          { n: 'Aperturas inclinadas', sets: 3, reps: '12-15', rir: 'RIR 1', rest: 90, notas: 'Estiramiento profundo, codos semiflexionados.' },
+          { n: 'Elevaciones laterales', sets: 4, reps: '12-15', rir: 'RIR 0', rest: 60, notas: 'Pinky up, sin balanceo. Anchura de hombro.' },
+          { n: 'Pájaros / Reverse fly', sets: 3, reps: '15', rir: 'RIR 0', rest: 60 },
+          { n: 'Tríceps cuerda en polea', sets: 3, reps: '12-15', rir: 'RIR 0', rest: 60, notas: 'Codos pegados, abrir al final.' },
+          { n: 'Extensión de tríceps overhead', sets: 3, reps: '10-12', rir: 'RIR 0', rest: 60, notas: 'Cabeza larga del tríceps.' }
+        ]},
+      { titulo: 'Bloque C — Abs', tag: 'ABS', tagClass: '',
+        ejercicios: [
+          { n: 'Crunches con peso (5-10 kg)', sets: 4, reps: '12-15', rir: '', rest: 45 },
+          { n: 'Elevación de piernas colgado', sets: 3, reps: '10-12', rir: '', rest: 60 },
+          { n: 'Plancha con peso', sets: 2, reps: '45 s', rir: '', rest: 45 }
+        ]}
+    ]
+  },
+  'Martes': {
+    nombre: 'PULL', enfoque: 'Espalda · Bíceps',
+    bloques: [
+      { titulo: 'Bloque A — Compuestos pesados', tag: 'PESADO', tagClass: 'heavy',
+        ejercicios: [
+          { n: 'Dominadas o Jalón al pecho', sets: 4, reps: '8-10', rir: 'RIR 2', rest: 120, notas: 'Si hace dominadas, peso corporal. Si jalón, agarre prono ancho.' },
+          { n: 'Remo con barra (Pendlay)', sets: 4, reps: '8-10', rir: 'RIR 2', rest: 120, notas: 'Espalda neutra, tirar al ombligo.' },
+          { n: 'Remo con mancuerna a 1 brazo', sets: 3, reps: '10-12', rir: 'RIR 1', rest: 90, notas: 'Apoyar rodilla en banca, codo cerca del cuerpo.' }
+        ]},
+      { titulo: 'Bloque B — Aislamiento', tag: 'AISLAR', tagClass: 'iso',
+        ejercicios: [
+          { n: 'Pullover en polea alta', sets: 3, reps: '12-15', rir: 'RIR 1', rest: 90, notas: 'Brazos casi rectos, foco en dorsal.' },
+          { n: 'Curl con barra (recta o Z)', sets: 4, reps: '10-12', rir: 'RIR 0-1', rest: 75 },
+          { n: 'Curl martillo con mancuernas', sets: 3, reps: '12-15', rir: 'RIR 0', rest: 60, notas: 'Brachialis y antebrazo.' },
+          { n: 'Face pulls con cuerda', sets: 3, reps: '15-20', rir: 'RIR 0', rest: 60, notas: 'Cápsula posterior + postura.' }
+        ]},
+      { titulo: 'Bloque C — Abs', tag: 'ABS', tagClass: '',
+        ejercicios: [
+          { n: 'Crunches en polea (cable)', sets: 3, reps: '15', rir: '', rest: 45 },
+          { n: 'Elevación de rodillas colgado', sets: 3, reps: '12', rir: '', rest: 60 }
+        ]}
+    ]
+  },
+  'Miércoles': {
+    nombre: 'LOWER', enfoque: 'Pierna · Glúteo',
+    bloques: [
+      { titulo: 'Bloque A — Compuestos pesados', tag: 'PESADO', tagClass: 'heavy',
+        ejercicios: [
+          { n: 'Sentadilla con barra', sets: 4, reps: '6-8', rir: 'RIR 2-3', rest: 150, notas: 'Profundidad muslo paralelo o más. SNC alto, RIR conservador.' },
+          { n: 'Peso muerto rumano (RDL)', sets: 4, reps: '8-10', rir: 'RIR 2', rest: 120, notas: 'Cadera atrás, espalda neutra, sentir isquio.' },
+          { n: 'Press de pierna', sets: 3, reps: '10-12', rir: 'RIR 1', rest: 120, notas: 'Pies medio-alto en plataforma para foco glúteo.' }
+        ]},
+      { titulo: 'Bloque B — Aislamiento', tag: 'AISLAR', tagClass: 'iso',
+        ejercicios: [
+          { n: 'Curl femoral acostado', sets: 3, reps: '12-15', rir: 'RIR 1', rest: 75 },
+          { n: 'Extensión de cuádriceps', sets: 3, reps: '12-15', rir: 'RIR 0', rest: 75, notas: 'Pausa arriba 1 segundo.' },
+          { n: 'Elevación de talones (gemelo)', sets: 4, reps: '15-20', rir: 'RIR 0', rest: 60, notas: 'Rango completo.' },
+          { n: 'Abductor en máquina', sets: 3, reps: '15-20', rir: 'RIR 0', rest: 60, notas: 'Glúteo medio, pega del V-Taper.' }
+        ]}
+    ]
+  },
+  'Jueves': {
+    nombre: 'PUSH-FOCUS', enfoque: 'Hombros prioritario · Pecho · Tríceps',
+    bloques: [
+      { titulo: 'Bloque A — Compuestos pesados', tag: 'PESADO', tagClass: 'heavy',
+        ejercicios: [
+          { n: 'Press militar de pie con barra', sets: 4, reps: '6-8', rir: 'RIR 2', rest: 150, notas: 'Glúteos contraídos, no arquear.' },
+          { n: 'Press inclinado con mancuernas', sets: 3, reps: '8-10', rir: 'RIR 2', rest: 120 }
+        ]},
+      { titulo: 'Bloque B — Aislamiento (foco hombro)', tag: 'AISLAR', tagClass: 'iso',
+        ejercicios: [
+          { n: 'Elevaciones laterales (MEGA SERIES)', sets: 5, reps: '12-15', rir: 'RIR 0', rest: 60, notas: '5 series de volumen alto. Clave para anchura.' },
+          { n: 'Press Arnold', sets: 3, reps: '10-12', rir: 'RIR 1', rest: 90 },
+          { n: 'Cruces en polea (cross over)', sets: 3, reps: '12-15', rir: 'RIR 1', rest: 75, notas: 'Polea alta para pecho inferior, baja para superior.' },
+          { n: 'Tríceps en polea cuerda', sets: 3, reps: '12-15', rir: 'RIR 0', rest: 60 },
+          { n: 'Fondos en máquina asistidos', sets: 3, reps: 'AMRAP', rir: 'RIR 1', rest: 90 }
+        ]},
+      { titulo: 'Bloque C — Abs', tag: 'ABS', tagClass: '',
+        ejercicios: [
+          { n: 'Weighted crunches', sets: 4, reps: '15', rir: '', rest: 45 },
+          { n: 'Elevación de piernas', sets: 3, reps: '12', rir: '', rest: 60 }
+        ]}
+    ]
+  },
+  'Viernes': {
+    nombre: 'FULL-UPPER LIGERO', enfoque: 'Tronco completo · Volumen moderado',
+    bloques: [
+      { titulo: 'Bloque A — Empuje', tag: 'PESADO', tagClass: 'heavy',
+        ejercicios: [
+          { n: 'Press banca con mancuernas', sets: 3, reps: '10-12', rir: 'RIR 2', rest: 90 },
+          { n: 'Press hombro en máquina', sets: 3, reps: '10-12', rir: 'RIR 1', rest: 90 }
+        ]},
+      { titulo: 'Bloque B — Tracción', tag: 'PESADO', tagClass: 'heavy',
+        ejercicios: [
+          { n: 'Remo en polea baja', sets: 3, reps: '10-12', rir: 'RIR 2', rest: 90 },
+          { n: 'Jalón al pecho agarre cerrado', sets: 3, reps: '12', rir: 'RIR 1', rest: 75 }
+        ]},
+      { titulo: 'Bloque C — Aislamiento', tag: 'AISLAR', tagClass: 'iso',
+        ejercicios: [
+          { n: 'Elevaciones laterales', sets: 3, reps: '15', rir: 'RIR 1', rest: 60 },
+          { n: 'Curl bíceps en polea', sets: 3, reps: '12-15', rir: 'RIR 0', rest: 60 },
+          { n: 'Extensión de tríceps cuerda', sets: 3, reps: '12-15', rir: 'RIR 0', rest: 60 }
+        ]},
+      { titulo: 'Bloque D — Abs / Core', tag: 'ABS', tagClass: '',
+        ejercicios: [
+          { n: 'Plancha frontal', sets: 3, reps: '45 s', rir: '', rest: 45 },
+          { n: 'Mountain climbers', sets: 3, reps: '30 s', rir: '', rest: 45 }
+        ]}
+    ]
+  }
+};
+
+const SHOPPING = [
+  { cat: 'Proteínas', icon: '🍗', items: [
+    { n: 'Pechuga de pollo sin piel', d: '2.5 kg crudo', f: 'Proteína magra base, leucina alta' },
+    { n: 'Pescado blanco (tilapia/basa/mero)', d: '1.5 kg en filetes', f: 'Proteína ligera, baja grasa' },
+    { n: 'Atún en agua (lata)', d: '10 latas', f: 'Proteína fría sin cocción' },
+    { n: 'Claras de huevo líquidas pasteurizadas', d: '2 L (o 70 huevos)', f: 'Albúmina pura' },
+    { n: 'Huevo entero', d: '12 unidades', f: 'Colina, grasas hormonales' },
+    { n: 'Lomo de res magro o arrachera limpia', d: '700 g', f: 'Hierro hemo, creatina natural' },
+    { n: 'Camarón crudo o cocido pelado', d: '500 g', f: 'Proteína marina, yodo, selenio' }
+  ]},
+  { cat: 'Carbohidratos', icon: '🌾', items: [
+    { n: 'Avena en hojuelas', d: '1 kg', f: 'Carbo IG bajo, betaglucanos' },
+    { n: 'Arroz blanco', d: '500 g', f: 'Glucógeno limpio post-entreno' },
+    { n: 'Camote', d: '1.5 kg', f: 'Carbo complejo, potasio' },
+    { n: 'Plátano Tabasco', d: '7 unidades', f: 'Potasio + glucosa con Tradea' },
+    { n: 'Tortillas integrales bajas en carbos', d: '1 paquete', f: 'Vehículo, fibra' },
+    { n: 'Tostadas de arroz / rice cakes', d: '1 paquete', f: 'Carbo crujiente bajo cal' }
+  ]},
+  { cat: 'Vegetales y fibra', icon: '🥦', items: [
+    { n: 'Brócoli', d: '1 kg', f: 'Sulforafano, indol-3-carbinol' },
+    { n: 'Espárragos', d: '800 g', f: 'Diurético natural, definición' },
+    { n: 'Calabacín', d: '1 kg', f: 'Volumen bajo en cal' },
+    { n: 'Champiñones', d: '500 g', f: 'Umami, vitamina D' },
+    { n: 'Espinaca baby', d: '500 g', f: 'Nitratos, hierro, magnesio' },
+    { n: 'Ejotes', d: '500 g', f: 'Fibra, saciedad' },
+    { n: 'Pepino', d: '4 unidades', f: 'Hidratación, electrolitos crudos' },
+    { n: 'Jitomate cherry', d: '500 g', f: 'Licopeno, volumen' },
+    { n: 'Lechuga romana o mixta', d: '2 piezas grandes', f: 'Volumen frío sin calorías' }
+  ]},
+  { cat: 'Grasas estratégicas', icon: '🥑', items: [
+    { n: 'Aguacate', d: '4 piezas medianas', f: 'Grasa monoinsaturada' },
+    { n: 'Aceite de oliva extra virgen', d: '250 ml', f: 'Polifenoles, antiinflamatorio' },
+    { n: 'Almendras crudas (no saladas)', d: '200 g', f: 'Vitamina E, magnesio' },
+    { n: 'Nuez de la India o nueces mixtas', d: '200 g', f: 'Omega-3 vegetal, zinc, selenio' },
+    { n: 'Semillas de chía', d: '200 g', f: 'Fibra soluble, ALA' }
+  ]},
+  { cat: 'Lácteos y bebidas', icon: '🥛', items: [
+    { n: 'Yogurt griego natural sin azúcar', d: '1 kg', f: 'Caseína + probióticos' },
+    { n: 'Queso cottage bajo en grasa', d: '500 g', f: 'Caseína de liberación lenta' },
+    { n: 'Leche de almendra sin azúcar', d: '2 L', f: 'Base baja en cal' },
+    { n: 'Café molido o en grano', d: '250 g', f: 'Cafeína 5 AM, termogénesis' },
+    { n: 'Té verde', d: '1 caja', f: 'Catequinas, oxidación de grasas' }
+  ]},
+  { cat: 'Sabor y esenciales', icon: '🍋', items: [
+    { n: 'Limones', d: '8 unidades', f: 'Vitamina C, marinar pescado' },
+    { n: 'Ajo fresco', d: '2 cabezas', f: 'Alicina antiinflamatoria' },
+    { n: 'Cebolla morada', d: '2 piezas', f: 'Quercetina, prebiótico' },
+    { n: 'Jengibre fresco', d: '1 raíz', f: 'Antiinflamatorio, digestión' },
+    { n: 'Sal rosa del Himalaya', d: '1 frasco', f: 'Sodio + minerales (clave 4 L agua)' },
+    { n: 'Especias: paprika, orégano, comino, eneldo, romero, canela', d: '6 frascos', f: 'Sabor sin calorías' },
+    { n: 'Mostaza Dijon sin azúcar', d: '1 frasco', f: 'Aderezo bajo cal' },
+    { n: 'Vinagre de manzana', d: '1 botella', f: 'Sensibilizador insulina pre-comida' },
+    { n: 'Salsa de soya baja en sodio', d: '1 botella pequeña', f: 'Umami sin calorías' }
+  ]},
+  { cat: 'Suplementos', icon: '💊', items: [
+    { n: 'Creatina monohidratada', d: '1 bote (300-500 g)', f: '5 g/día, fuerza + masa' },
+    { n: 'Berberina Complex', d: 'Verifica stock', f: 'Sensibilizador de insulina' },
+    { n: 'Magnesio Complex', d: 'Verifica stock', f: 'Recuperación, sueño' },
+    { n: 'Omega-3 (aceite de pescado)', d: 'Verifica stock', f: 'Antiinflamatorio cardiovascular' },
+    { n: 'Electrolitos sin azúcar', d: '1 caja (LMNT/sales)', f: 'Sodio/potasio para 4L agua' }
+  ]}
+];
+
+// =============== STATE ===============
+const today = new Date();
+const dayOfWeek = today.getDay(); // 0=Dom, 1=Lun...
+let selectedDayIdx = dayOfWeek;
+const dateKey = today.toISOString().slice(0,10);
+
+const STORE_KEY = 'le2026';
+function loadStore() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch(e) { return {}; }
+}
+function saveStore(s) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch(e) {}
+}
+let store = loadStore();
+if (!store.weights) store.weights = [];
+if (!store.shopping) store.shopping = {};
+if (!store.daily) store.daily = {};
+if (!store.daily[dateKey]) store.daily[dateKey] = { meals: {}, sets: {}, water: 0 };
+
+// Auto-seed baseline weight on first launch (May 3, 2026 = 100.0 kg)
+if (store.weights.length === 0) {
+  store.weights.push({ date: '2026-05-03', kg: 100.0 });
+  saveStore(store);
+}
+
+// Expected weekly trajectory toward 88 kg by July 20, 2026
+const TRAJECTORY = [
+  { date: '2026-05-03', kg: 100.0, label: 'Sem 0' },
+  { date: '2026-05-10', kg: 98.5,  label: 'Sem 1' },
+  { date: '2026-05-17', kg: 97.2,  label: 'Sem 2' },
+  { date: '2026-05-24', kg: 96.0,  label: 'Sem 3' },
+  { date: '2026-05-31', kg: 95.0,  label: 'Sem 4' },
+  { date: '2026-06-07', kg: 94.0,  label: 'Sem 5' },
+  { date: '2026-06-14', kg: 93.0,  label: 'Sem 6' },
+  { date: '2026-06-21', kg: 92.0,  label: 'Sem 7' },
+  { date: '2026-06-28', kg: 91.0,  label: 'Sem 8' },
+  { date: '2026-07-05', kg: 90.0,  label: 'Sem 9' },
+  { date: '2026-07-12', kg: 89.0,  label: 'Sem 10' },
+  { date: '2026-07-19', kg: 88.0,  label: 'Sem 11 🎯' },
+];
+
+// =============== HEADER + DAY SELECTOR ===============
+const months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+document.getElementById('today-stamp').textContent =
+  `${DIAS_SHORT[dayOfWeek]} · ${String(today.getDate()).padStart(2,'0')} ${months[today.getMonth()]} ${today.getFullYear()}`;
+
+function renderDaySelector() {
+  const sel = document.getElementById('day-selector');
+  sel.innerHTML = '';
+  // Generate week starting from Monday for fitness, but here use Mon-Sun
+  const dayMap = [1,2,3,4,5,6,0]; // Lun a Dom
+  dayMap.forEach(idx => {
+    const btn = document.createElement('button');
+    btn.className = 'day-btn';
+    if (idx === dayOfWeek) btn.classList.add('today');
+    if (idx === selectedDayIdx) btn.classList.add('active');
+    btn.innerHTML = `<span>${DIAS_SHORT[idx]}</span>`;
+    btn.onclick = () => { selectedDayIdx = idx; renderAll(); };
+    sel.appendChild(btn);
+  });
+}
+
+// =============== TABS ===============
+document.querySelectorAll('.tab').forEach(t => {
+  t.onclick = () => goTab(t.dataset.tab);
+});
+
+function goTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === `tab-${name}`));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// =============== DIET RENDER ===============
+function renderDiet() {
+  const dia = DIAS[selectedDayIdx];
+  document.getElementById('diet-day-label').textContent = `— ${dia.toUpperCase()} —`;
+  const data = DIET[dia];
+  if (!data) {
+    document.getElementById('meals-list').innerHTML = '';
+    return;
+  }
+  document.getElementById('tot-p').textContent = data.totales.p + ' g';
+  document.getElementById('tot-c').textContent = data.totales.c + ' g';
+  document.getElementById('tot-g').textContent = data.totales.g + ' g';
+  document.getElementById('tot-k').textContent = data.totales.k;
+
+  const list = document.getElementById('meals-list');
+  list.innerHTML = '';
+  data.comidas.forEach((m, i) => {
+    const dayStore = store.daily[dateKey] || { meals: {}, sets: {}, water: 0 };
+    const isDone = !!(dayStore.meals && dayStore.meals[`${dia}-${i}`]);
+    const card = document.createElement('div');
+    card.className = 'card' + (isDone ? ' completed' : '');
+    card.innerHTML = `
+      <div class="card-header" data-toggle>
+        <div class="card-time">${m.hora}</div>
+        <div class="card-title">${m.titulo}<small>${m.p}P · ${m.cb}C · ${m.g}G · ${m.k} kcal</small></div>
+        <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg>
+      </div>
+      <div class="card-body"><div class="card-body-inner">
+        ${m.ingredientes.map(ing => `
+          <div class="ingredient">
+            <div class="ing-info">
+              <div class="ing-name">${ing.n}</div>
+              <div class="ing-detail">${ing.d}</div>
+              <div class="ing-cooking">${ing.c}</div>
+            </div>
+          </div>
+        `).join('')}
+        <div class="macros">
+          <div class="macro"><div class="macro-label">Prot</div><div class="macro-value">${m.p}g</div></div>
+          <div class="macro"><div class="macro-label">Carb</div><div class="macro-value">${m.cb}g</div></div>
+          <div class="macro"><div class="macro-label">Grasa</div><div class="macro-value">${m.g}g</div></div>
+          <div class="macro kcal"><div class="macro-label">Kcal</div><div class="macro-value">${m.k}</div></div>
+        </div>
+        <button class="weight-btn" style="margin-top:14px;width:100%" data-meal-toggle="${dia}-${i}">
+          ${isDone ? 'Marcar como pendiente' : 'Marcar como hecha ✓'}
+        </button>
+      </div></div>
+    `;
+    list.appendChild(card);
+  });
+
+  // Wire interactions
+  list.querySelectorAll('[data-toggle]').forEach(el => {
+    el.onclick = () => el.parentElement.classList.toggle('expanded');
+  });
+  list.querySelectorAll('[data-meal-toggle]').forEach(el => {
+    el.onclick = (e) => {
+      e.stopPropagation();
+      const key = el.dataset.mealToggle;
+      const ds = store.daily[dateKey];
+      if (!ds.meals) ds.meals = {};
+      ds.meals[key] = !ds.meals[key];
+      saveStore(store);
+      renderDiet();
+      renderHoy();
+      if (ds.meals[key]) toast('Comida registrada ✓');
+    };
+  });
+}
+
+// =============== WORKOUT RENDER ===============
+function renderWorkout() {
+  const dia = DIAS[selectedDayIdx];
+  document.getElementById('train-day-label').textContent = `— ${dia.toUpperCase()} —`;
+  const cont = document.getElementById('workout-content');
+  const w = WORKOUTS[dia];
+
+  if (!w) {
+    cont.innerHTML = `
+      <div class="rest-day">
+        <div class="rest-emoji">🧘</div>
+        <div class="rest-title">Día de descanso</div>
+        <div class="rest-desc">Sin entreno hoy. Objetivo NEAT: 8,000–12,000 pasos. Si te sientes cargado, foam roller + estiramiento ligero.</div>
+      </div>`;
+    return;
+  }
+
+  let html = `
+    <div class="workout-day-info">
+      <div class="icon">${w.nombre[0]}</div>
+      <div class="details">
+        <div class="day-name">${w.nombre}</div>
+        <div class="day-meta">${w.enfoque} · 5:00 AM</div>
+      </div>
+    </div>`;
+
+  w.bloques.forEach((bloque, bi) => {
+    html += `<div style="margin:18px 0 8px;font-size:11px;font-weight:800;letter-spacing:0.1em;color:var(--text-muted);text-transform:uppercase">${bloque.titulo}</div>`;
+    bloque.ejercicios.forEach((ex, ei) => {
+      const ds = store.daily[dateKey];
+      if (!ds.sets) ds.sets = {};
+      const exKey = `${dia}-${bi}-${ei}`;
+      const setStates = ds.sets[exKey] || Array(ex.sets).fill(false);
+      html += `
+        <div class="exercise-card">
+          <div class="exercise-header" data-ex-toggle>
+            <div class="exercise-tag ${bloque.tagClass}">${bloque.tag}</div>
+            <div class="exercise-info">
+              <div class="exercise-name">${ex.n}</div>
+              <div class="exercise-spec"><strong>${ex.sets}×${ex.reps}</strong> · ${ex.rir || ''} · descanso ${ex.rest}s</div>
+            </div>
+            <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg>
+          </div>
+          <div class="card-body"><div>
+            <div class="sets-grid">
+              ${Array.from({length: ex.sets}, (_, si) => `
+                <button class="set-btn ${setStates[si] ? 'done' : ''}" data-set="${exKey}-${si}" data-rest="${ex.rest}">${si+1}</button>
+              `).join('')}
+            </div>
+            ${ex.notas ? `<div class="exercise-notes">💡 ${ex.notas}</div>` : ''}
+          </div></div>
+        </div>`;
+    });
+  });
+
+  cont.innerHTML = html;
+
+  cont.querySelectorAll('[data-ex-toggle]').forEach(el => {
+    el.onclick = () => el.parentElement.classList.toggle('expanded');
+  });
+  cont.querySelectorAll('[data-set]').forEach(btn => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const [d, bi, ei, si] = btn.dataset.set.split('-');
+      const exKey = `${d}-${bi}-${ei}`;
+      const ds = store.daily[dateKey];
+      if (!ds.sets) ds.sets = {};
+      if (!ds.sets[exKey]) ds.sets[exKey] = [];
+      ds.sets[exKey][parseInt(si)] = !ds.sets[exKey][parseInt(si)];
+      saveStore(store);
+      btn.classList.toggle('done');
+      // Start rest timer when set marked done
+      if (ds.sets[exKey][parseInt(si)]) {
+        const rest = parseInt(btn.dataset.rest);
+        startTimer(rest);
+      }
+    };
+  });
+}
+
+// =============== TIMER ===============
+let timerInt = null;
+let timerSec = 0;
+function startTimer(secs) {
+  stopTimer();
+  timerSec = secs;
+  const fab = document.getElementById('timer-fab');
+  fab.classList.add('active');
+  fab.classList.remove('alert');
+  updateTimerDisplay();
+  timerInt = setInterval(() => {
+    timerSec--;
+    updateTimerDisplay();
+    if (timerSec <= 0) {
+      clearInterval(timerInt);
+      fab.classList.add('alert');
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      setTimeout(() => { fab.classList.remove('active','alert'); }, 6000);
+    }
+  }, 1000);
+}
+function stopTimer() {
+  if (timerInt) clearInterval(timerInt);
+  timerInt = null;
+  document.getElementById('timer-fab').classList.remove('active','alert');
+}
+function updTimerDisplay() {}
+function updateTimerDisplay() {
+  const m = Math.floor(Math.max(0, timerSec) / 60);
+  const s = Math.max(0, timerSec) % 60;
+  document.getElementById('timer-display').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  if (timerSec <= 0) document.getElementById('timer-display').textContent = 'GO!';
+}
+
+// =============== SHOPPING ===============
+function renderShop() {
+  const cont = document.getElementById('shop-list');
+  let totalItems = 0, boughtItems = 0;
+  let html = '';
+  SHOPPING.forEach(cat => {
+    const catCount = cat.items.length;
+    let bought = 0;
+    cat.items.forEach((it, i) => {
+      const key = `${cat.cat}-${i}`;
+      if (store.shopping[key]) bought++;
+    });
+    totalItems += catCount;
+    boughtItems += bought;
+    html += `
+      <div class="category-block">
+        <div class="category-header">
+          <span class="category-icon">${cat.icon}</span>
+          <span class="category-name">${cat.cat}</span>
+          <span class="category-count">${bought}/${catCount}</span>
+        </div>
+        ${cat.items.map((it, i) => {
+          const key = `${cat.cat}-${i}`;
+          const isBought = !!store.shopping[key];
+          return `
+            <div class="shop-item ${isBought ? 'bought' : ''}" data-shop="${key}">
+              <div class="checkbox"></div>
+              <div class="shop-info">
+                <div class="shop-name">${it.n}</div>
+                <div class="shop-meta">${it.d}</div>
+                <div class="shop-fn">${it.f}</div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>`;
+  });
+  cont.innerHTML = html;
+  document.getElementById('shop-progress').textContent = `${boughtItems}/${totalItems}`;
+  cont.querySelectorAll('[data-shop]').forEach(el => {
+    el.onclick = () => {
+      const k = el.dataset.shop;
+      store.shopping[k] = !store.shopping[k];
+      saveStore(store);
+      renderShop();
+      renderHoy();
+    };
+  });
+}
+
+// =============== HOY (TODAY) ===============
+function renderHoy() {
+  const ds = store.daily[dateKey] || { meals: {}, sets: {}, water: 0 };
+
+  // Workout summary
+  const todayDia = DIAS[dayOfWeek];
+  const hasWorkout = !!WORKOUTS[todayDia];
+  document.getElementById('quick-workout').textContent = hasWorkout
+    ? WORKOUTS[todayDia].nombre + ' · 5 AM'
+    : 'Descanso · NEAT';
+
+  // Next meal
+  if (DIET[todayDia]) {
+    const now = new Date();
+    const cur = now.getHours() * 60 + now.getMinutes();
+    const next = DIET[todayDia].comidas.find(m => {
+      const [h, mn] = m.hora.split(':').map(Number);
+      return (h * 60 + mn) > cur;
+    });
+    document.getElementById('quick-meal').textContent = next ? `${next.hora} · ${next.titulo.split('—')[0].trim()}` : 'Día completo ✓';
+  } else {
+    document.getElementById('quick-meal').textContent = 'Sin plan hoy';
+  }
+
+  // Water tracker
+  const water = ds.water || 0;
+  const waterEl = document.getElementById('water-cells');
+  if (waterEl.children.length === 0) {
+    for (let i = 0; i < 8; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'water-cell';
+      cell.onclick = () => {
+        const cur = store.daily[dateKey].water || 0;
+        store.daily[dateKey].water = (cur > i) ? i : i + 1;
+        saveStore(store);
+        renderHoy();
+      };
+      waterEl.appendChild(cell);
+    }
+  }
+  Array.from(waterEl.children).forEach((c, i) => {
+    c.classList.toggle('filled', i < water);
+  });
+  document.getElementById('water-count').textContent = water;
+  document.getElementById('water-liters').textContent = (water * 0.5).toFixed(1) + 'L';
+  document.getElementById('quick-water').textContent = (4 - water * 0.5).toFixed(1) + 'L';
+
+  // Shop pending
+  let totalShop = 0, boughtShop = 0;
+  SHOPPING.forEach(cat => {
+    cat.items.forEach((it, i) => {
+      totalShop++;
+      if (store.shopping[`${cat.cat}-${i}`]) boughtShop++;
+    });
+  });
+  document.getElementById('quick-shop').textContent = `${totalShop - boughtShop} pendientes`;
+
+  // Weight
+  const lastWeight = store.weights.length > 0 ? store.weights[store.weights.length - 1].kg : 100;
+  document.getElementById('current-weight').textContent = lastWeight;
+  const startW = store.weights.length > 0 ? store.weights[0].kg : 100;
+  const targetW = 88;
+  const totalLoss = startW - targetW;
+  const currentLoss = startW - lastWeight;
+  const pct = Math.max(0, Math.min(100, (currentLoss / totalLoss) * 100));
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = pct.toFixed(1) + '% completado';
+  // Weeks left
+  const targetDate = new Date('2026-07-20');
+  const weeks = Math.max(0, Math.round((targetDate - today) / (1000 * 60 * 60 * 24 * 7)));
+  document.getElementById('weeks-left').textContent = weeks + ' semanas';
+}
+
+// =============== PROGRESO ===============
+function logWeight() {
+  const inp = document.getElementById('weight-input');
+  const v = parseFloat(inp.value);
+  if (!v || v < 50 || v > 200) {
+    toast('Peso inválido');
+    return;
+  }
+  const lastDate = store.weights.length > 0 ? store.weights[store.weights.length-1].date : null;
+  // Replace if same date
+  if (lastDate === dateKey) {
+    store.weights[store.weights.length-1].kg = v;
+  } else {
+    store.weights.push({ date: dateKey, kg: v });
+  }
+  saveStore(store);
+  inp.value = '';
+  toast('Peso guardado: ' + v + ' kg');
+  renderProgreso();
+  renderHoy();
+}
+
+function renderProgreso() {
+  // === TRAJECTORY CHART (expected vs real) ===
+  const tchart = document.getElementById('trajectory-chart');
+  tchart.innerHTML = '';
+
+  // Compute scale
+  const allKgs = TRAJECTORY.map(t => t.kg).concat(store.weights.map(w => w.kg));
+  const maxKg = Math.max(...allKgs);
+  const minKg = Math.min(...allKgs, 88);
+  const range = Math.max(1, maxKg - minKg);
+
+  TRAJECTORY.forEach((t, i) => {
+    // Find real weight for this week
+    const realEntry = store.weights.find(w => w.date === t.date);
+    const isToday = t.date === dateKey;
+    const isPast = new Date(t.date) <= today;
+
+    const col = document.createElement('div');
+    col.className = 'traj-col' + (isToday ? ' is-today' : '');
+
+    const wrap = document.createElement('div');
+    wrap.className = 'traj-bar-wrap';
+
+    // Expected bar (dashed outline)
+    const expected = document.createElement('div');
+    expected.className = 'traj-expected';
+    const expectedH = ((t.kg - minKg) / range) * 100;
+    expected.style.height = (8 + expectedH * 0.85) + '%';
+    wrap.appendChild(expected);
+
+    // Real bar (only if logged or starting weight)
+    if (realEntry) {
+      const real = document.createElement('div');
+      real.className = 'traj-real' + (!isPast ? ' future' : '');
+      const realH = ((realEntry.kg - minKg) / range) * 100;
+      real.style.height = (8 + realH * 0.85) + '%';
+      wrap.appendChild(real);
+
+      const valLabel = document.createElement('div');
+      valLabel.className = 'traj-value-real';
+      valLabel.textContent = realEntry.kg.toFixed(1);
+      col.appendChild(valLabel);
+    }
+
+    col.appendChild(wrap);
+
+    const label = document.createElement('div');
+    label.className = 'traj-label';
+    label.textContent = t.label.replace('Sem ', 'S').replace(' 🎯', '🎯');
+    col.appendChild(label);
+
+    tchart.appendChild(col);
+  });
+
+  // Update subtitle in section title
+  const lastW = store.weights.length > 0 ? store.weights[store.weights.length - 1].kg : 100;
+  const lossKg = (100 - lastW).toFixed(1);
+  document.getElementById('progreso-subtitle').textContent = `${lastW} kg · -${lossKg} kg`;
+
+  // History
+  const histDiv = document.getElementById('weight-history');
+  document.getElementById('historial-count').textContent =
+    `${store.weights.length} ${store.weights.length === 1 ? 'registro' : 'registros'}`;
+
+  if (store.weights.length === 0) {
+    histDiv.innerHTML = '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:14px">Sin historial todavía.</div>';
+    return;
+  }
+  histDiv.innerHTML = store.weights.slice().reverse().map((w, i, arr) => {
+    const next = arr[i+1];
+    let delta = '';
+    if (next) {
+      const diff = w.kg - next.kg;
+      const cls = diff < 0 ? 'down' : (diff > 0 ? 'up' : '');
+      delta = `<span class="delta ${cls}">${diff > 0 ? '+' : ''}${diff.toFixed(1)}</span>`;
+    } else {
+      delta = `<span class="delta" style="background:rgba(136,136,146,0.15);color:var(--text-muted)">baseline</span>`;
+    }
+    const dt = new Date(w.date + 'T12:00:00');
+    return `<div class="weight-row">
+      <span class="date">${String(dt.getDate()).padStart(2,'0')}/${String(dt.getMonth()+1).padStart(2,'0')}/${dt.getFullYear()}</span>
+      <span style="display:flex;align-items:center;gap:8px"><span class="kg">${w.kg.toFixed(1)} kg</span> ${delta}</span>
+    </div>`;
+  }).join('');
+}
+
+// =============== EXPORT / IMPORT / RESET ===============
+function exportData() {
+  const data = {
+    version: '2.0',
+    exported: new Date().toISOString(),
+    user: 'Luis Enrique - LE2026',
+    store: store
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const ts = new Date().toISOString().slice(0, 10);
+  a.download = `LE2026-backup-${ts}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('✓ Datos exportados');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.store || !data.store.weights) {
+        toast('Archivo inválido');
+        return;
+      }
+      if (!confirm('¿Sobrescribir los datos actuales con el respaldo?')) return;
+      store = data.store;
+      saveStore(store);
+      renderAll();
+      toast('✓ Datos importados');
+    } catch (err) {
+      toast('Error al leer archivo');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function resetAllData() {
+  if (!confirm('¿BORRAR TODO? Esto elimina pesos, comidas marcadas, sets, agua y compras. No se puede deshacer.')) return;
+  if (!confirm('Confirma una vez más: ¿estás seguro?')) return;
+  localStorage.removeItem(STORE_KEY);
+  store = { weights: [{ date: '2026-05-03', kg: 100.0 }], shopping: {}, daily: {} };
+  store.daily[dateKey] = { meals: {}, sets: {}, water: 0 };
+  saveStore(store);
+  renderAll();
+  toast('Datos reiniciados');
+}
+
+// =============== TOAST ===============
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// =============== INIT ===============
+function renderAll() {
+  renderDaySelector();
+  renderDiet();
+  renderWorkout();
+  renderShop();
+  renderHoy();
+  renderProgreso();
+}
+
+renderAll();
+
+// Service worker for offline (optional, simplified)
+if ('serviceWorker' in navigator) {
+  // Inline service worker via blob to keep single-file
+  const swCode = `
+    self.addEventListener('install', e => self.skipWaiting());
+    self.addEventListener('activate', e => self.clients.claim());
+    self.addEventListener('fetch', e => {
+      e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+    });
+  `;
+  try {
+    const blob = new Blob([swCode], { type: 'application/javascript' });
+    const url = URL.createObjectURL(blob);
+    // navigator.serviceWorker.register(url).catch(() => {});
+  } catch(e) {}
+}
+</script>
+
+</body>
+</html>
