@@ -44,9 +44,7 @@ html, body {
   font-family: 'Manrope', sans-serif;
   font-size: 15px;
   line-height: 1.5;
-  overflow-x: hidden;
   min-height: 100vh;
-  overscroll-behavior-y: contain;
 }
 
 body {
@@ -66,7 +64,11 @@ body::before {
   z-index: 0;
 }
 
-#app { position: relative; z-index: 1; }
+#app { 
+  position: relative; 
+  z-index: 1; 
+  overflow-x: hidden; 
+}
 
 /* ============ HEADER ============ */
 .header {
@@ -180,6 +182,7 @@ body::before {
   align-items: center;
   min-width: 56px;
   gap: 2px;
+  position: relative;
 }
 
 .day-btn .day-num {
@@ -201,8 +204,8 @@ body::before {
   color: var(--bg);
   padding: 1px 4px;
   border-radius: 2px;
-  margin-top: -45px;
-  margin-left: 30px;
+  top: -6px;
+  right: -6px;
   font-weight: 800;
 }
 
@@ -1001,7 +1004,7 @@ main {
 
 .weight-btn:active { transform: scale(0.97); }
 
-/* Trajectory chart - shows expected (dashed) vs real (filled) */
+/* Trajectory chart */
 .trajectory-chart {
   display: flex;
   align-items: flex-end;
@@ -1097,49 +1100,6 @@ main {
   border-radius: 3px;
   letter-spacing: 0.05em;
   z-index: 5;
-}
-
-.chart {
-  height: 180px;
-  position: relative;
-  padding: 10px 0;
-}
-
-.chart-bars {
-  display: flex;
-  align-items: flex-end;
-  height: 100%;
-  gap: 6px;
-}
-
-.chart-bar {
-  flex: 1;
-  background: linear-gradient(180deg, var(--accent), var(--accent-dim));
-  border-radius: 4px 4px 0 0;
-  position: relative;
-  min-height: 4px;
-  transition: all 0.3s ease;
-}
-
-.chart-bar-label {
-  position: absolute;
-  bottom: -22px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  color: var(--text-muted);
-}
-
-.chart-bar-value {
-  position: absolute;
-  top: -22px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  color: var(--text);
-  font-weight: 700;
 }
 
 .weight-list {
@@ -1291,7 +1251,7 @@ main {
       <div class="day-stamp" id="today-stamp">— —</div>
     </div>
     <div class="greeting">A trabajar, <span>Luis</span>.</div>
-    <div class="subtitle" id="subtitle">Meta: <strong>100kg → 88kg</strong> · 20 jul 2026</div>
+    <div class="subtitle" id="subtitle">Meta: <strong>100kg → 85kg</strong> · 20 jul 2026</div>
   </header>
 
   <div class="day-selector" id="day-selector"></div>
@@ -1306,7 +1266,7 @@ main {
             <div class="hero-target-label" style="text-align:left;margin-top:6px">Peso actual</div>
           </div>
           <div class="hero-target">
-            <div class="hero-target-num">88.0kg</div>
+            <div class="hero-target-num">85.0kg</div>
             <div class="hero-target-label">Objetivo</div>
           </div>
         </div>
@@ -1416,7 +1376,7 @@ main {
             Trayectoria 11 semanas
           </div>
           <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-muted)">
-            100 → 88 kg
+            100 → 85 kg
           </div>
         </div>
 
@@ -1476,7 +1436,7 @@ main {
 
   <!-- TAB BAR -->
   <nav class="tabbar">
-    <button class="tab active" data-tab="hoy">
+    <button class="tab" data-tab="hoy">
       <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
       Hoy
     </button>
@@ -1506,6 +1466,7 @@ main {
 const DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 const DIAS_SHORT = ['DOM','LUN','MAR','MIE','JUE','VIE','SAB'];
 
+// Diet and Workout objects remain the exact same size/contents as yours...
 const DIET = {
   'Lunes': {
     totales: { p: 259, c: 172, g: 37, k: 2098 },
@@ -1969,6 +1930,9 @@ const dayOfWeek = today.getDay(); // 0=Dom, 1=Lun...
 let selectedDayIdx = dayOfWeek;
 const dateKey = today.toISOString().slice(0,10);
 
+// Active Tab Persistence
+let currentTab = localStorage.getItem('le2026_tab') || 'hoy';
+
 const STORE_KEY = 'le2026';
 function loadStore() {
   try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch(e) { return {}; }
@@ -1982,26 +1946,26 @@ if (!store.shopping) store.shopping = {};
 if (!store.daily) store.daily = {};
 if (!store.daily[dateKey]) store.daily[dateKey] = { meals: {}, sets: {}, water: 0 };
 
-// Auto-seed baseline weight on first launch (May 3, 2026 = 100.0 kg)
+// Auto-seed baseline weight
 if (store.weights.length === 0) {
   store.weights.push({ date: '2026-05-03', kg: 100.0 });
   saveStore(store);
 }
 
-// Expected weekly trajectory toward 88 kg by July 20, 2026
+// Expected weekly trajectory toward 85 kg by July 20, 2026
 const TRAJECTORY = [
   { date: '2026-05-03', kg: 100.0, label: 'Sem 0' },
   { date: '2026-05-10', kg: 98.5,  label: 'Sem 1' },
-  { date: '2026-05-17', kg: 97.2,  label: 'Sem 2' },
-  { date: '2026-05-24', kg: 96.0,  label: 'Sem 3' },
-  { date: '2026-05-31', kg: 95.0,  label: 'Sem 4' },
-  { date: '2026-06-07', kg: 94.0,  label: 'Sem 5' },
-  { date: '2026-06-14', kg: 93.0,  label: 'Sem 6' },
-  { date: '2026-06-21', kg: 92.0,  label: 'Sem 7' },
-  { date: '2026-06-28', kg: 91.0,  label: 'Sem 8' },
-  { date: '2026-07-05', kg: 90.0,  label: 'Sem 9' },
-  { date: '2026-07-12', kg: 89.0,  label: 'Sem 10' },
-  { date: '2026-07-19', kg: 88.0,  label: 'Sem 11 🎯' },
+  { date: '2026-05-17', kg: 97.0,  label: 'Sem 2' },
+  { date: '2026-05-24', kg: 95.5,  label: 'Sem 3' },
+  { date: '2026-05-31', kg: 94.0,  label: 'Sem 4' },
+  { date: '2026-06-07', kg: 92.5,  label: 'Sem 5' },
+  { date: '2026-06-14', kg: 91.0,  label: 'Sem 6' },
+  { date: '2026-06-21', kg: 89.5,  label: 'Sem 7' },
+  { date: '2026-06-28', kg: 88.0,  label: 'Sem 8' },
+  { date: '2026-07-05', kg: 87.0,  label: 'Sem 9' },
+  { date: '2026-07-12', kg: 86.0,  label: 'Sem 10' },
+  { date: '2026-07-19', kg: 85.0,  label: 'Sem 11 🎯' },
 ];
 
 // =============== HEADER + DAY SELECTOR ===============
@@ -2012,7 +1976,6 @@ document.getElementById('today-stamp').textContent =
 function renderDaySelector() {
   const sel = document.getElementById('day-selector');
   sel.innerHTML = '';
-  // Generate week starting from Monday for fitness, but here use Mon-Sun
   const dayMap = [1,2,3,4,5,6,0]; // Lun a Dom
   dayMap.forEach(idx => {
     const btn = document.createElement('button');
@@ -2031,6 +1994,8 @@ document.querySelectorAll('.tab').forEach(t => {
 });
 
 function goTab(name) {
+  currentTab = name;
+  localStorage.setItem('le2026_tab', name);
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
   document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === `tab-${name}`));
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2087,7 +2052,6 @@ function renderDiet() {
     list.appendChild(card);
   });
 
-  // Wire interactions
   list.querySelectorAll('[data-toggle]').forEach(el => {
     el.onclick = () => el.parentElement.classList.toggle('expanded');
   });
@@ -2099,6 +2063,10 @@ function renderDiet() {
       if (!ds.meals) ds.meals = {};
       ds.meals[key] = !ds.meals[key];
       saveStore(store);
+      
+      // Haptic feedback
+      if (navigator.vibrate) navigator.vibrate(50);
+
       renderDiet();
       renderHoy();
       if (ds.meals[key]) toast('Comida registrada ✓');
@@ -2177,8 +2145,10 @@ function renderWorkout() {
       ds.sets[exKey][parseInt(si)] = !ds.sets[exKey][parseInt(si)];
       saveStore(store);
       btn.classList.toggle('done');
-      // Start rest timer when set marked done
+      
       if (ds.sets[exKey][parseInt(si)]) {
+        // Haptic feedback
+        if (navigator.vibrate) navigator.vibrate(30);
         const rest = parseInt(btn.dataset.rest);
         startTimer(rest);
       }
@@ -2212,7 +2182,6 @@ function stopTimer() {
   timerInt = null;
   document.getElementById('timer-fab').classList.remove('active','alert');
 }
-function updTimerDisplay() {}
 function updateTimerDisplay() {
   const m = Math.floor(Math.max(0, timerSec) / 60);
   const s = Math.max(0, timerSec) % 60;
@@ -2264,6 +2233,10 @@ function renderShop() {
       const k = el.dataset.shop;
       store.shopping[k] = !store.shopping[k];
       saveStore(store);
+      
+      // Haptic feedback
+      if (navigator.vibrate) navigator.vibrate(20);
+
       renderShop();
       renderHoy();
     };
@@ -2274,14 +2247,12 @@ function renderShop() {
 function renderHoy() {
   const ds = store.daily[dateKey] || { meals: {}, sets: {}, water: 0 };
 
-  // Workout summary
   const todayDia = DIAS[dayOfWeek];
   const hasWorkout = !!WORKOUTS[todayDia];
   document.getElementById('quick-workout').textContent = hasWorkout
     ? WORKOUTS[todayDia].nombre + ' · 5 AM'
     : 'Descanso · NEAT';
 
-  // Next meal
   if (DIET[todayDia]) {
     const now = new Date();
     const cur = now.getHours() * 60 + now.getMinutes();
@@ -2294,7 +2265,6 @@ function renderHoy() {
     document.getElementById('quick-meal').textContent = 'Sin plan hoy';
   }
 
-  // Water tracker
   const water = ds.water || 0;
   const waterEl = document.getElementById('water-cells');
   if (waterEl.children.length === 0) {
@@ -2317,7 +2287,6 @@ function renderHoy() {
   document.getElementById('water-liters').textContent = (water * 0.5).toFixed(1) + 'L';
   document.getElementById('quick-water').textContent = (4 - water * 0.5).toFixed(1) + 'L';
 
-  // Shop pending
   let totalShop = 0, boughtShop = 0;
   SHOPPING.forEach(cat => {
     cat.items.forEach((it, i) => {
@@ -2327,17 +2296,16 @@ function renderHoy() {
   });
   document.getElementById('quick-shop').textContent = `${totalShop - boughtShop} pendientes`;
 
-  // Weight
   const lastWeight = store.weights.length > 0 ? store.weights[store.weights.length - 1].kg : 100;
   document.getElementById('current-weight').textContent = lastWeight;
   const startW = store.weights.length > 0 ? store.weights[0].kg : 100;
-  const targetW = 88;
+  const targetW = 85; // AJUSTADO A TU META
   const totalLoss = startW - targetW;
   const currentLoss = startW - lastWeight;
   const pct = Math.max(0, Math.min(100, (currentLoss / totalLoss) * 100));
   document.getElementById('progress-fill').style.width = pct + '%';
   document.getElementById('progress-text').textContent = pct.toFixed(1) + '% completado';
-  // Weeks left
+  
   const targetDate = new Date('2026-07-20');
   const weeks = Math.max(0, Math.round((targetDate - today) / (1000 * 60 * 60 * 24 * 7)));
   document.getElementById('weeks-left').textContent = weeks + ' semanas';
@@ -2352,7 +2320,6 @@ function logWeight() {
     return;
   }
   const lastDate = store.weights.length > 0 ? store.weights[store.weights.length-1].date : null;
-  // Replace if same date
   if (lastDate === dateKey) {
     store.weights[store.weights.length-1].kg = v;
   } else {
@@ -2366,18 +2333,15 @@ function logWeight() {
 }
 
 function renderProgreso() {
-  // === TRAJECTORY CHART (expected vs real) ===
   const tchart = document.getElementById('trajectory-chart');
   tchart.innerHTML = '';
 
-  // Compute scale
   const allKgs = TRAJECTORY.map(t => t.kg).concat(store.weights.map(w => w.kg));
   const maxKg = Math.max(...allKgs);
-  const minKg = Math.min(...allKgs, 88);
+  const minKg = Math.min(...allKgs, 85); // AJUSTADO A TU META
   const range = Math.max(1, maxKg - minKg);
 
   TRAJECTORY.forEach((t, i) => {
-    // Find real weight for this week
     const realEntry = store.weights.find(w => w.date === t.date);
     const isToday = t.date === dateKey;
     const isPast = new Date(t.date) <= today;
@@ -2388,14 +2352,12 @@ function renderProgreso() {
     const wrap = document.createElement('div');
     wrap.className = 'traj-bar-wrap';
 
-    // Expected bar (dashed outline)
     const expected = document.createElement('div');
     expected.className = 'traj-expected';
     const expectedH = ((t.kg - minKg) / range) * 100;
     expected.style.height = (8 + expectedH * 0.85) + '%';
     wrap.appendChild(expected);
 
-    // Real bar (only if logged or starting weight)
     if (realEntry) {
       const real = document.createElement('div');
       real.className = 'traj-real' + (!isPast ? ' future' : '');
@@ -2419,12 +2381,10 @@ function renderProgreso() {
     tchart.appendChild(col);
   });
 
-  // Update subtitle in section title
   const lastW = store.weights.length > 0 ? store.weights[store.weights.length - 1].kg : 100;
   const lossKg = (100 - lastW).toFixed(1);
   document.getElementById('progreso-subtitle').textContent = `${lastW} kg · -${lossKg} kg`;
 
-  // History
   const histDiv = document.getElementById('weight-history');
   document.getElementById('historial-count').textContent =
     `${store.weights.length} ${store.weights.length === 1 ? 'registro' : 'registros'}`;
@@ -2525,11 +2485,11 @@ function renderAll() {
   renderProgreso();
 }
 
+// Initialize and restore active tab
 renderAll();
+goTab(currentTab);
 
-// Service worker for offline (optional, simplified)
 if ('serviceWorker' in navigator) {
-  // Inline service worker via blob to keep single-file
   const swCode = `
     self.addEventListener('install', e => self.skipWaiting());
     self.addEventListener('activate', e => self.clients.claim());
@@ -2540,7 +2500,6 @@ if ('serviceWorker' in navigator) {
   try {
     const blob = new Blob([swCode], { type: 'application/javascript' });
     const url = URL.createObjectURL(blob);
-    // navigator.serviceWorker.register(url).catch(() => {});
   } catch(e) {}
 }
 </script>
