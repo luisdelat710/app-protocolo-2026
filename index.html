@@ -29,6 +29,8 @@
   --accent-glow: rgba(200, 255, 0, 0.15);
   --warning: #ff5e3a;
   --warning-dim: #c44826;
+  --hiit: #ff2d92;
+  --hiit-glow: rgba(255, 45, 146, 0.15);
   --text: #f5f5f0;
   --text-muted: #888892;
   --text-faint: #4a4a52;
@@ -53,7 +55,6 @@ body {
   position: relative;
 }
 
-/* Background grain */
 body::before {
   content: '';
   position: fixed;
@@ -64,1181 +65,345 @@ body::before {
   z-index: 0;
 }
 
-#app { 
-  position: relative; 
-  z-index: 1; 
-  overflow-x: hidden; 
-}
+#app { position: relative; z-index: 1; overflow-x: hidden; }
 
-/* ============ HEADER ============ */
+/* HEADER */
 .header {
   padding: 20px 20px 16px;
   border-bottom: 1px solid var(--border);
   background: linear-gradient(180deg, var(--bg) 0%, rgba(10,10,11,0.95) 100%);
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  position: sticky; top: 0; z-index: 50;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
 }
-
-.header-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 14px;
-}
-
+.header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
 .brand {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 800;
-  font-size: 13px;
-  letter-spacing: 0.15em;
-  color: var(--accent);
-  text-transform: uppercase;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800;
+  font-size: 13px; letter-spacing: 0.15em; color: var(--accent);
+  text-transform: uppercase; display: flex; align-items: center; gap: 8px;
 }
-
 .brand::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  background: var(--accent);
-  box-shadow: 0 0 12px var(--accent-glow);
-  animation: pulse 2s infinite;
+  content: ''; width: 8px; height: 8px; background: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow); animation: pulse 2s infinite;
 }
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
-}
-
-.day-stamp {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: var(--text-muted);
-  letter-spacing: 0.05em;
-}
-
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+.day-stamp { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); letter-spacing: 0.05em; }
 .greeting {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 800;
-  font-size: 32px;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
-  margin-bottom: 6px;
+  font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800;
+  font-size: 32px; line-height: 0.95; letter-spacing: -0.02em; margin-bottom: 6px;
 }
+.greeting span { color: var(--accent); font-style: italic; }
+.subtitle { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+.subtitle strong { color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
 
-.greeting span {
-  color: var(--accent);
-  font-style: italic;
-}
-
-.subtitle {
-  font-size: 13px;
-  color: var(--text-muted);
-  font-weight: 500;
-}
-
-.subtitle strong {
-  color: var(--text);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
-}
-
-/* ============ DAY SELECTOR ============ */
+/* DAY SELECTOR */
 .day-selector {
-  display: flex;
-  gap: 6px;
-  padding: 12px 20px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  background: var(--bg-elev-1);
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 109px;
-  z-index: 49;
+  display: flex; gap: 6px; padding: 12px 20px; overflow-x: auto;
+  scrollbar-width: none; background: var(--bg-elev-1);
+  border-bottom: 1px solid var(--border); position: sticky; top: 109px; z-index: 49;
 }
-
 .day-selector::-webkit-scrollbar { display: none; }
-
 .day-btn {
-  flex: 0 0 auto;
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--text-muted);
-  padding: 9px 14px;
-  border-radius: 10px;
-  font-family: 'Manrope', sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 56px;
-  gap: 2px;
-  position: relative;
+  flex: 0 0 auto; background: transparent; border: 1px solid var(--border);
+  color: var(--text-muted); padding: 9px 14px; border-radius: 10px;
+  font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 600;
+  letter-spacing: 0.02em; cursor: pointer; transition: all 0.2s ease;
+  display: flex; flex-direction: column; align-items: center; min-width: 56px;
+  gap: 2px; position: relative;
 }
-
-.day-btn .day-num {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.day-btn.today {
-  border-color: var(--accent-dim);
-}
-
+.day-btn .day-num { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; color: var(--text); }
+.day-btn.today { border-color: var(--accent-dim); }
 .day-btn.today::after {
-  content: 'HOY';
-  position: absolute;
-  font-size: 8px;
-  background: var(--accent);
-  color: var(--bg);
-  padding: 1px 4px;
-  border-radius: 2px;
-  top: -6px;
-  right: -6px;
-  font-weight: 800;
+  content: 'HOY'; position: absolute; font-size: 8px;
+  background: var(--accent); color: var(--bg); padding: 1px 4px;
+  border-radius: 2px; top: -6px; right: -6px; font-weight: 800;
 }
-
-.day-btn.active {
-  background: var(--accent);
-  color: var(--bg);
-  border-color: var(--accent);
-}
-
+.day-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 .day-btn.active .day-num { color: var(--bg); }
 
-/* ============ MAIN CONTENT ============ */
-main {
-  padding: 20px;
-  min-height: calc(100vh - 200px);
-}
-
+/* MAIN */
+main { padding: 20px; min-height: calc(100vh - 200px); }
 .section-title {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 800;
-  font-size: 22px;
-  letter-spacing: -0.01em;
-  margin-bottom: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800;
+  font-size: 22px; letter-spacing: -0.01em; margin-bottom: 16px;
+  display: flex; align-items: center; justify-content: space-between;
 }
-
 .section-title small {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: var(--text-muted);
-  font-weight: 500;
-  letter-spacing: 0.05em;
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  color: var(--text-muted); font-weight: 500; letter-spacing: 0.05em;
 }
-
 .tab-content { display: none; }
-.tab-content.active {
-  display: block;
-  animation: fadeUp 0.3s ease;
-}
+.tab-content.active { display: block; animation: fadeUp 0.3s ease; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* ============ CARDS ============ */
+/* CARDS */
 .card {
-  background: var(--bg-elev-1);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  margin-bottom: 12px;
-  overflow: hidden;
+  background: var(--bg-elev-1); border: 1px solid var(--border);
+  border-radius: 14px; margin-bottom: 12px; overflow: hidden;
   transition: border-color 0.2s ease;
 }
-
-.card-header {
-  padding: 16px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  user-select: none;
-}
-
+.card-header { padding: 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
 .card-time {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--accent);
-  background: var(--accent-glow);
-  padding: 5px 9px;
-  border-radius: 6px;
-  letter-spacing: 0.03em;
-  flex-shrink: 0;
+  font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700;
+  color: var(--accent); background: var(--accent-glow); padding: 5px 9px;
+  border-radius: 6px; letter-spacing: 0.03em; flex-shrink: 0;
 }
-
-.card-title {
-  flex: 1;
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: -0.01em;
-}
-
+.card-title { flex: 1; font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
 .card-title small {
-  display: block;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--text-muted);
-  letter-spacing: 0.02em;
-  margin-top: 2px;
-  font-family: 'JetBrains Mono', monospace;
+  display: block; font-size: 11px; font-weight: 500; color: var(--text-muted);
+  letter-spacing: 0.02em; margin-top: 2px; font-family: 'JetBrains Mono', monospace;
 }
-
 .card.completed { border-color: var(--accent-dim); }
 .card.completed .card-title { color: var(--text-muted); text-decoration: line-through; }
-
-.chevron {
-  color: var(--text-muted);
-  transition: transform 0.3s ease;
-  flex-shrink: 0;
-}
-
+.chevron { color: var(--text-muted); transition: transform 0.3s ease; flex-shrink: 0; }
 .card.expanded .chevron { transform: rotate(180deg); }
+.card-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+.card.expanded .card-body { max-height: 2500px; }
+.card-body-inner { padding: 0 16px 16px; border-top: 1px solid var(--border); padding-top: 14px; }
 
-.card-body {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.4s ease;
-}
-
-.card.expanded .card-body { max-height: 2000px; }
-
-.card-body-inner {
-  padding: 0 16px 16px;
-  border-top: 1px solid var(--border);
-  padding-top: 14px;
-}
-
-/* ============ INGREDIENTS ============ */
-.ingredient {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 0;
-  border-bottom: 1px dashed var(--border);
-}
-
+/* INGREDIENTS */
+.ingredient { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--border); }
 .ingredient:last-child { border-bottom: none; }
-
 .ing-info { flex: 1; min-width: 0; }
-.ing-name {
-  font-weight: 600;
-  font-size: 13.5px;
-  margin-bottom: 2px;
-}
+.ing-name { font-weight: 600; font-size: 13.5px; margin-bottom: 2px; }
+.ing-detail { font-size: 11.5px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; letter-spacing: 0.02em; }
+.ing-cooking { display: block; font-size: 11px; color: var(--accent-dim); margin-top: 3px; font-family: 'Manrope', sans-serif; font-style: italic; }
 
-.ing-detail {
-  font-size: 11.5px;
-  color: var(--text-muted);
-  font-family: 'JetBrains Mono', monospace;
-  letter-spacing: 0.02em;
-}
-
-.ing-cooking {
-  display: block;
-  font-size: 11px;
-  color: var(--accent-dim);
-  margin-top: 3px;
-  font-family: 'Manrope', sans-serif;
-  font-style: italic;
-}
-
-/* ============ MACROS ============ */
-.macros {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
-
-.macro {
-  background: var(--bg-elev-2);
-  padding: 8px 4px;
-  border-radius: 8px;
-  text-align: center;
-}
-
-.macro-label {
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--text-muted);
-  font-weight: 700;
-  margin-bottom: 3px;
-}
-
-.macro-value {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
-}
-
+/* MACROS */
+.macros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.macro { background: var(--bg-elev-2); padding: 8px 4px; border-radius: 8px; text-align: center; }
+.macro-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 700; margin-bottom: 3px; }
+.macro-value { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; color: var(--text); }
 .macro.kcal .macro-value { color: var(--accent); }
 
-/* ============ DAILY TOTALS ============ */
+/* DAILY TOTALS */
 .day-totals {
   background: linear-gradient(135deg, var(--bg-elev-2) 0%, var(--bg-elev-1) 100%);
-  border: 1px solid var(--border-bright);
-  border-radius: 14px;
-  padding: 16px;
-  margin-bottom: 16px;
-  position: relative;
-  overflow: hidden;
+  border: 1px solid var(--border-bright); border-radius: 14px;
+  padding: 16px; margin-bottom: 16px; position: relative; overflow: hidden;
 }
-
 .day-totals::before {
-  content: '';
-  position: absolute;
-  top: -50%;
-  right: -20%;
-  width: 200px;
-  height: 200px;
+  content: ''; position: absolute; top: -50%; right: -20%;
+  width: 200px; height: 200px;
   background: radial-gradient(circle, var(--accent-glow), transparent 70%);
   pointer-events: none;
 }
-
-.totals-label {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--text-muted);
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  margin-bottom: 10px;
-  position: relative;
-}
-
-.totals-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  position: relative;
-}
-
+.totals-label { font-size: 10px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 10px; position: relative; }
+.totals-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; position: relative; }
 .totals-grid .macro { background: rgba(0,0,0,0.3); }
 .totals-grid .macro-value { font-size: 18px; }
 
-/* ============ WORKOUT EXERCISE CARDS ============ */
+/* WORKOUT */
 .workout-day-info {
-  background: var(--bg-elev-1);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 16px;
-  margin-bottom: 16px;
-  display: flex;
-  gap: 12px;
-  align-items: center;
+  background: var(--bg-elev-1); border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px; margin-bottom: 16px;
+  display: flex; gap: 12px; align-items: center;
 }
-
 .workout-day-info .icon {
-  width: 42px;
-  height: 42px;
-  background: var(--accent);
-  color: var(--bg);
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 800;
-  font-size: 18px;
-  flex-shrink: 0;
+  width: 42px; height: 42px; background: var(--accent); color: var(--bg);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 18px; flex-shrink: 0;
 }
-
 .workout-day-info .details { flex: 1; }
-.workout-day-info .day-name {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 800;
-  font-size: 18px;
-  letter-spacing: -0.01em;
+.workout-day-info .day-name { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 18px; letter-spacing: -0.01em; }
+.workout-day-info .day-meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+.equipment-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--bg-elev-2); border: 1px solid var(--border);
+  padding: 4px 8px; border-radius: 6px; font-size: 10px;
+  color: var(--text-muted); margin-right: 5px; margin-bottom: 5px;
+  font-family: 'JetBrains Mono', monospace; letter-spacing: 0.02em;
 }
 
-.workout-day-info .day-meta {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
-.exercise-card {
-  background: var(--bg-elev-1);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  margin-bottom: 10px;
-  overflow: hidden;
-}
-
-.exercise-header {
-  padding: 14px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-}
-
+.exercise-card { background: var(--bg-elev-1); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+.exercise-header { padding: 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
 .exercise-tag {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 4px 7px;
-  border-radius: 5px;
-  background: var(--bg-elev-3);
-  color: var(--text-muted);
-  letter-spacing: 0.05em;
-  flex-shrink: 0;
+  font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
+  padding: 4px 7px; border-radius: 5px; background: var(--bg-elev-3);
+  color: var(--text-muted); letter-spacing: 0.05em; flex-shrink: 0;
 }
-
-.exercise-tag.heavy {
-  background: var(--accent);
-  color: var(--bg);
-}
-
-.exercise-tag.iso {
-  background: var(--warning);
-  color: white;
-}
-
+.exercise-tag.heavy { background: var(--accent); color: var(--bg); }
+.exercise-tag.iso { background: var(--warning); color: white; }
+.exercise-tag.hiit { background: var(--hiit); color: white; box-shadow: 0 0 8px var(--hiit-glow); }
 .exercise-info { flex: 1; min-width: 0; }
-.exercise-name {
-  font-weight: 700;
-  font-size: 14px;
-  letter-spacing: -0.01em;
-}
+.exercise-name { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; }
+.exercise-spec { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.exercise-spec strong { color: var(--text); font-weight: 700; }
 
-.exercise-spec {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
-.exercise-spec strong {
-  color: var(--text);
-  font-weight: 700;
-}
-
-/* Set tracker */
-.sets-grid {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  padding: 0 14px 14px;
-  border-top: 1px solid var(--border);
-  padding-top: 14px;
-}
-
+.sets-grid { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 14px 14px; border-top: 1px solid var(--border); padding-top: 14px; }
 .set-btn {
-  flex: 1;
-  min-width: 40px;
-  background: var(--bg-elev-2);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
-  padding: 12px 6px;
-  border-radius: 8px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.15s ease;
+  flex: 1; min-width: 40px; background: var(--bg-elev-2);
+  border: 1px solid var(--border); color: var(--text-muted);
+  padding: 12px 6px; border-radius: 8px; font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;
 }
-
-.set-btn.done {
-  background: var(--accent);
-  color: var(--bg);
-  border-color: var(--accent);
-}
-
+.set-btn.done { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 .set-btn:active { transform: scale(0.95); }
+.exercise-notes { padding: 0 14px 14px; font-size: 12px; color: var(--text-muted); font-style: italic; line-height: 1.5; }
 
-.exercise-notes {
-  padding: 0 14px 14px;
-  font-size: 12px;
-  color: var(--text-muted);
-  font-style: italic;
-  line-height: 1.5;
-}
-
-/* ============ TIMER ============ */
+/* TIMER FAB */
 .timer-fab {
-  position: fixed;
-  bottom: calc(86px + var(--safe-bottom));
-  right: 16px;
-  z-index: 100;
-  background: var(--bg-elev-2);
-  border: 1px solid var(--border-bright);
-  border-radius: 14px;
-  padding: 10px 14px;
-  display: none;
-  align-items: center;
-  gap: 10px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-  cursor: pointer;
-  animation: timerPop 0.3s ease;
+  position: fixed; bottom: calc(86px + var(--safe-bottom)); right: 16px; z-index: 100;
+  background: var(--bg-elev-2); border: 1px solid var(--border-bright);
+  border-radius: 14px; padding: 10px 14px; display: none;
+  align-items: center; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  cursor: pointer; animation: timerPop 0.3s ease;
 }
-
 .timer-fab.active { display: flex; }
-.timer-fab.alert {
-  background: var(--accent);
-  color: var(--bg);
-  border-color: var(--accent);
-  animation: shake 0.4s infinite;
-}
-
-@keyframes timerPop {
-  from { transform: translateY(20px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-3px); }
-  75% { transform: translateX(3px); }
-}
-
-.timer-display {
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 700;
-  font-size: 22px;
-  letter-spacing: -0.02em;
-}
-
-.timer-label {
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--text-muted);
-  font-weight: 700;
-}
-
+.timer-fab.alert { background: var(--accent); color: var(--bg); border-color: var(--accent); animation: shake 0.4s infinite; }
+@keyframes timerPop { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.timer-display { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 22px; letter-spacing: -0.02em; }
+.timer-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 700; }
 .timer-fab.alert .timer-label { color: var(--bg); }
 
-/* ============ SHOPPING ============ */
-.category-block {
-  margin-bottom: 22px;
-}
-
-.category-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border);
-}
-
-.category-icon {
-  font-size: 18px;
-}
-
-.category-name {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 800;
-  font-size: 14px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  flex: 1;
-}
-
-.category-count {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
+/* SHOPPING */
+.category-block { margin-bottom: 22px; }
+.category-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.category-icon { font-size: 18px; }
+.category-name { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0.05em; text-transform: uppercase; flex: 1; }
+.category-count { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); }
 .shop-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  background: var(--bg-elev-1);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  margin-bottom: 6px;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  display: flex; align-items: center; gap: 12px; padding: 12px;
+  background: var(--bg-elev-1); border: 1px solid var(--border);
+  border-radius: 10px; margin-bottom: 6px; cursor: pointer; transition: all 0.2s ease;
 }
-
-.shop-item.bought {
-  background: transparent;
-  border-color: var(--border);
-  opacity: 0.45;
-}
-
+.shop-item.bought { background: transparent; border-color: var(--border); opacity: 0.45; }
 .shop-item.bought .shop-name { text-decoration: line-through; }
-
 .checkbox {
-  width: 22px;
-  height: 22px;
-  border: 2px solid var(--border-bright);
-  border-radius: 6px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
-  background: transparent;
+  width: 22px; height: 22px; border: 2px solid var(--border-bright);
+  border-radius: 6px; flex-shrink: 0; display: flex; align-items: center;
+  justify-content: center; transition: all 0.2s ease; background: transparent;
 }
-
-.shop-item.bought .checkbox {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-.shop-item.bought .checkbox::after {
-  content: '✓';
-  color: var(--bg);
-  font-weight: 800;
-  font-size: 14px;
-}
-
+.shop-item.bought .checkbox { background: var(--accent); border-color: var(--accent); }
+.shop-item.bought .checkbox::after { content: '✓'; color: var(--bg); font-weight: 800; font-size: 14px; }
 .shop-info { flex: 1; min-width: 0; }
 .shop-name { font-weight: 600; font-size: 14px; }
-.shop-meta {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
+.shop-meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.shop-fn { font-size: 10.5px; color: var(--text-faint); font-style: italic; margin-top: 3px; }
 
-.shop-fn {
-  font-size: 10.5px;
-  color: var(--text-faint);
-  font-style: italic;
-  margin-top: 3px;
-}
-
-/* ============ HOY (TODAY) TAB ============ */
+/* HOY */
 .hero-status {
   background: linear-gradient(135deg, var(--bg-elev-2) 0%, var(--bg-elev-1) 100%);
-  border: 1px solid var(--border-bright);
-  border-radius: 18px;
-  padding: 22px;
-  margin-bottom: 18px;
-  position: relative;
-  overflow: hidden;
+  border: 1px solid var(--border-bright); border-radius: 18px;
+  padding: 22px; margin-bottom: 18px; position: relative; overflow: hidden;
 }
-
 .hero-status::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 250px;
-  height: 250px;
+  content: ''; position: absolute; top: 0; right: 0;
+  width: 250px; height: 250px;
   background: radial-gradient(circle, var(--accent-glow), transparent 60%);
   pointer-events: none;
 }
+.hero-stat { position: relative; display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; }
+.hero-num { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 56px; line-height: 0.9; letter-spacing: -0.04em; }
+.hero-num .unit { font-size: 20px; color: var(--text-muted); margin-left: 4px; }
+.hero-target { text-align: right; }
+.hero-target-num { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 22px; color: var(--accent); }
+.hero-target-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-top: 2px; }
+.progress-container { position: relative; margin-top: 8px; }
+.progress-bar { height: 8px; background: var(--bg-elev-3); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-dim), var(--accent)); border-radius: 4px; transition: width 0.6s ease; }
+.progress-meta { display: flex; justify-content: space-between; margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); }
 
-.hero-stat {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: 18px;
-}
-
-.hero-num {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 800;
-  font-size: 56px;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
-}
-
-.hero-num .unit {
-  font-size: 20px;
-  color: var(--text-muted);
-  margin-left: 4px;
-}
-
-.hero-target {
-  text-align: right;
-}
-
-.hero-target-num {
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 700;
-  font-size: 22px;
-  color: var(--accent);
-}
-
-.hero-target-label {
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
-.progress-container {
-  position: relative;
-  margin-top: 8px;
-}
-
-.progress-bar {
-  height: 8px;
-  background: var(--bg-elev-3);
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--accent-dim), var(--accent));
-  border-radius: 4px;
-  transition: width 0.6s ease;
-}
-
-.progress-meta {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 8px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-/* Quick actions */
-.quick-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-bottom: 18px;
-}
-
-.quick-card {
-  background: var(--bg-elev-1);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  position: relative;
-  overflow: hidden;
-}
-
+.quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
+.quick-card { background: var(--bg-elev-1); border: 1px solid var(--border); border-radius: 14px; padding: 14px; cursor: pointer; transition: all 0.2s ease; position: relative; overflow: hidden; }
 .quick-card:active { transform: scale(0.97); }
-
-.quick-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--bg-elev-3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  margin-bottom: 10px;
-}
-
+.quick-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--bg-elev-3); display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 10px; }
 .quick-card.workout .quick-icon { background: var(--accent); color: var(--bg); }
 .quick-card.diet .quick-icon { background: var(--warning); color: white; }
 .quick-card.hydration .quick-icon { background: #2196f3; color: white; }
 .quick-card.shop .quick-icon { background: #9c27b0; color: white; }
+.quick-label { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 13px; letter-spacing: 0.02em; margin-bottom: 4px; }
+.quick-meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); }
 
-.quick-label {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 800;
-  font-size: 13px;
-  letter-spacing: 0.02em;
-  margin-bottom: 4px;
-}
-
-.quick-meta {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-/* Hydration tracker */
-.water-tracker {
-  background: var(--bg-elev-1);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 16px;
-  margin-bottom: 14px;
-}
-
-.water-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.water-title {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 800;
-  font-size: 15px;
-}
-
-.water-count {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--accent);
-}
-
-.water-cells {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 5px;
-}
-
-.water-cell {
-  aspect-ratio: 1;
-  background: var(--bg-elev-3);
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  position: relative;
-}
-
-.water-cell.filled {
-  background: linear-gradient(180deg, #1d4ed8, #3b82f6);
-  box-shadow: inset 0 0 8px rgba(59,130,246,0.5);
-}
-
+.water-tracker { background: var(--bg-elev-1); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+.water-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.water-title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 15px; }
+.water-count { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; color: var(--accent); }
+.water-cells { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+.water-cell { aspect-ratio: 1; background: var(--bg-elev-3); border-radius: 6px; cursor: pointer; transition: all 0.2s ease; position: relative; }
+.water-cell.filled { background: linear-gradient(180deg, #1d4ed8, #3b82f6); box-shadow: inset 0 0 8px rgba(59,130,246,0.5); }
 .water-cell:active { transform: scale(0.9); }
 
-/* Meds reminder */
 .meds-reminder {
   background: linear-gradient(135deg, rgba(255,94,58,0.1), rgba(255,94,58,0.05));
-  border: 1px solid rgba(255,94,58,0.3);
-  border-radius: 14px;
-  padding: 14px;
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  margin-bottom: 14px;
+  border: 1px solid rgba(255,94,58,0.3); border-radius: 14px;
+  padding: 14px; display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px;
 }
+.meds-icon { width: 32px; height: 32px; background: var(--warning); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.meds-info { flex: 1; font-size: 12px; line-height: 1.4; }
+.meds-info strong { display: block; font-size: 13px; margin-bottom: 3px; color: var(--warning); }
 
-.meds-icon {
-  width: 32px;
-  height: 32px;
-  background: var(--warning);
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  flex-shrink: 0;
-}
-
-.meds-info {
-  flex: 1;
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.meds-info strong {
-  display: block;
-  font-size: 13px;
-  margin-bottom: 3px;
-  color: var(--warning);
-}
-
-/* ============ PROGRESO ============ */
-.weight-card {
-  background: var(--bg-elev-1);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 18px;
-  margin-bottom: 14px;
-}
-
-.weight-form {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
+/* PROGRESO */
+.weight-card { background: var(--bg-elev-1); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+.weight-form { display: flex; gap: 8px; margin-bottom: 16px; }
 .weight-input {
-  flex: 1;
-  background: var(--bg-elev-2);
-  border: 1px solid var(--border);
-  color: var(--text);
-  padding: 12px 14px;
-  border-radius: 10px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 16px;
-  font-weight: 700;
-  outline: none;
-  transition: border-color 0.2s ease;
+  flex: 1; background: var(--bg-elev-2); border: 1px solid var(--border);
+  color: var(--text); padding: 12px 14px; border-radius: 10px;
+  font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 700;
+  outline: none; transition: border-color 0.2s ease;
 }
-
 .weight-input:focus { border-color: var(--accent); }
-
 .weight-btn {
-  background: var(--accent);
-  color: var(--bg);
-  border: none;
-  padding: 12px 20px;
-  border-radius: 10px;
-  font-family: 'Manrope', sans-serif;
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 0.05em;
-  cursor: pointer;
-  text-transform: uppercase;
+  background: var(--accent); color: var(--bg); border: none;
+  padding: 12px 20px; border-radius: 10px; font-family: 'Manrope', sans-serif;
+  font-weight: 700; font-size: 13px; letter-spacing: 0.05em; cursor: pointer; text-transform: uppercase;
 }
-
 .weight-btn:active { transform: scale(0.97); }
 
-/* Trajectory chart */
-.trajectory-chart {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  height: 200px;
-  padding: 24px 0 28px;
-  position: relative;
-}
+.trajectory-chart { display: flex; align-items: flex-end; gap: 4px; height: 200px; padding: 24px 0 28px; position: relative; }
+.traj-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; min-width: 0; }
+.traj-bar-wrap { width: 100%; height: calc(100% - 8px); position: relative; display: flex; align-items: flex-end; }
+.traj-expected { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 70%; background: transparent; border: 1.5px dashed var(--text-faint); border-radius: 3px 3px 0 0; z-index: 1; }
+.traj-real { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 60%; background: linear-gradient(180deg, var(--accent), var(--accent-dim)); border-radius: 3px 3px 0 0; z-index: 2; box-shadow: 0 0 8px var(--accent-glow); }
+.traj-real.future { background: var(--bg-elev-3); box-shadow: none; }
+.traj-label { position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%); font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--text-muted); white-space: nowrap; }
+.traj-value-real { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.traj-col.is-today::before { content: 'HOY'; position: absolute; top: -36px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--bg); font-family: 'Manrope', sans-serif; font-size: 8px; font-weight: 800; padding: 2px 5px; border-radius: 3px; letter-spacing: 0.05em; z-index: 5; }
 
-.traj-col {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  height: 100%;
-  position: relative;
-  min-width: 0;
-}
-
-.traj-bar-wrap {
-  width: 100%;
-  height: calc(100% - 8px);
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-}
-
-.traj-expected {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 70%;
-  background: transparent;
-  border: 1.5px dashed var(--text-faint);
-  border-radius: 3px 3px 0 0;
-  z-index: 1;
-}
-
-.traj-real {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 60%;
-  background: linear-gradient(180deg, var(--accent), var(--accent-dim));
-  border-radius: 3px 3px 0 0;
-  z-index: 2;
-  box-shadow: 0 0 8px var(--accent-glow);
-}
-
-.traj-real.future {
-  background: var(--bg-elev-3);
-  box-shadow: none;
-}
-
-.traj-label {
-  position: absolute;
-  bottom: -22px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-.traj-value-real {
-  position: absolute;
-  top: -22px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9.5px;
-  font-weight: 700;
-  color: var(--accent);
-  white-space: nowrap;
-}
-
-.traj-col.is-today::before {
-  content: 'HOY';
-  position: absolute;
-  top: -36px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--accent);
-  color: var(--bg);
-  font-family: 'Manrope', sans-serif;
-  font-size: 8px;
-  font-weight: 800;
-  padding: 2px 5px;
-  border-radius: 3px;
-  letter-spacing: 0.05em;
-  z-index: 5;
-}
-
-.weight-list {
-  margin-top: 30px;
-}
-
-.weight-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border);
-  font-family: 'JetBrains Mono', monospace;
-}
-
+.weight-list { margin-top: 30px; }
+.weight-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; }
 .weight-row:last-child { border-bottom: none; }
-
 .weight-row .date { font-size: 12px; color: var(--text-muted); }
 .weight-row .kg { font-size: 14px; font-weight: 700; }
 .weight-row .delta { font-size: 11px; padding: 2px 6px; border-radius: 4px; }
 .weight-row .delta.down { background: rgba(74,222,128,0.15); color: var(--good); }
 .weight-row .delta.up { background: rgba(239,68,68,0.15); color: var(--bad); }
 
-/* ============ BOTTOM TAB NAV ============ */
+/* TABBAR */
 .tabbar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: rgba(10,10,11,0.85);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-top: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  z-index: 100;
-  padding-bottom: var(--safe-bottom);
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(10,10,11,0.85); backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(5, 1fr); z-index: 100; padding-bottom: var(--safe-bottom);
 }
-
 .tab {
-  background: transparent;
-  border: none;
-  color: var(--text-faint);
-  padding: 12px 6px 14px;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  font-family: 'Manrope', sans-serif;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  transition: color 0.2s ease;
-  position: relative;
+  background: transparent; border: none; color: var(--text-faint);
+  padding: 12px 6px 14px; cursor: pointer; display: flex; flex-direction: column;
+  align-items: center; gap: 4px; font-family: 'Manrope', sans-serif; font-size: 10px;
+  font-weight: 700; letter-spacing: 0.05em; transition: color 0.2s ease; position: relative;
 }
-
 .tab svg { width: 22px; height: 22px; transition: transform 0.2s ease; }
-
 .tab.active { color: var(--accent); }
 .tab.active svg { transform: scale(1.1); }
+.tab.active::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 22px; height: 2px; background: var(--accent); border-radius: 0 0 2px 2px; }
 
-.tab.active::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 22px;
-  height: 2px;
-  background: var(--accent);
-  border-radius: 0 0 2px 2px;
-}
+.empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+.empty-state-emoji { font-size: 36px; margin-bottom: 12px; display: block; }
 
-/* ============ EMPTY STATES ============ */
-.empty-state {
-  text-align: center;
-  padding: 60px 20px;
-  color: var(--text-muted);
-}
+.rest-day { text-align: center; padding: 40px 20px; background: var(--bg-elev-1); border: 1px dashed var(--border-bright); border-radius: 16px; }
+.rest-emoji { font-size: 48px; margin-bottom: 12px; }
+.rest-title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; margin-bottom: 6px; }
+.rest-desc { color: var(--text-muted); font-size: 13px; max-width: 280px; margin: 0 auto; }
 
-.empty-state-emoji {
-  font-size: 36px;
-  margin-bottom: 12px;
-  display: block;
-}
-
-/* ============ RULES (rest day) ============ */
-.rest-day {
-  text-align: center;
-  padding: 40px 20px;
-  background: var(--bg-elev-1);
-  border: 1px dashed var(--border-bright);
-  border-radius: 16px;
-}
-
-.rest-emoji {
-  font-size: 48px;
-  margin-bottom: 12px;
-}
-
-.rest-title {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 800;
-  font-size: 22px;
-  margin-bottom: 6px;
-}
-
-.rest-desc {
-  color: var(--text-muted);
-  font-size: 13px;
-  max-width: 280px;
-  margin: 0 auto;
-}
-
-/* Toast */
 .toast {
-  position: fixed;
-  bottom: calc(100px + var(--safe-bottom));
-  left: 50%;
-  transform: translateX(-50%) translateY(100px);
-  background: var(--accent);
-  color: var(--bg);
-  padding: 12px 20px;
-  border-radius: 10px;
-  font-weight: 700;
-  font-size: 13px;
-  z-index: 200;
-  opacity: 0;
-  pointer-events: none;
-  transition: all 0.3s ease;
-  box-shadow: 0 8px 24px rgba(200,255,0,0.3);
+  position: fixed; bottom: calc(100px + var(--safe-bottom)); left: 50%;
+  transform: translateX(-50%) translateY(100px); background: var(--accent);
+  color: var(--bg); padding: 12px 20px; border-radius: 10px;
+  font-weight: 700; font-size: 13px; z-index: 200; opacity: 0;
+  pointer-events: none; transition: all 0.3s ease; box-shadow: 0 8px 24px rgba(200,255,0,0.3);
 }
-
-.toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
@@ -1247,11 +412,11 @@ main {
 
   <header class="header">
     <div class="header-top">
-      <div class="brand">LE-2026 · Protocolo</div>
+      <div class="brand">LE-2026 · Home Edition</div>
       <div class="day-stamp" id="today-stamp">— —</div>
     </div>
     <div class="greeting">A trabajar, <span>Luis</span>.</div>
-    <div class="subtitle" id="subtitle">Meta: <strong>100kg → 85kg</strong> · 20 jul 2026</div>
+    <div class="subtitle" id="subtitle">Meta: <strong>100kg → 85kg</strong> · 20 jul 2026 · 🏠 Casa + HIIT</div>
   </header>
 
   <div class="day-selector" id="day-selector"></div>
@@ -1369,7 +534,6 @@ main {
         </div>
       </div>
 
-      <!-- TRAYECTORIA ESPERADA VS. REAL -->
       <div class="weight-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
           <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:15px">
@@ -1380,7 +544,6 @@ main {
           </div>
         </div>
 
-        <!-- Legend -->
         <div style="display:flex;gap:14px;margin-bottom:14px;font-size:11px">
           <div style="display:flex;align-items:center;gap:6px">
             <div style="width:12px;height:12px;background:var(--accent);border-radius:3px"></div>
@@ -1395,7 +558,6 @@ main {
         <div class="trajectory-chart" id="trajectory-chart"></div>
       </div>
 
-      <!-- HISTORIAL -->
       <div class="weight-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
           <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:15px">
@@ -1408,7 +570,6 @@ main {
         <div id="weight-history"></div>
       </div>
 
-      <!-- BACKUP / EXPORT -->
       <div class="weight-card">
         <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:15px;margin-bottom:10px">
           Respaldo de datos
@@ -1426,7 +587,6 @@ main {
     </section>
   </main>
 
-  <!-- TIMER FAB -->
   <div class="timer-fab" id="timer-fab" onclick="stopTimer()">
     <div>
       <div class="timer-label">Descanso</div>
@@ -1434,7 +594,6 @@ main {
     </div>
   </div>
 
-  <!-- TAB BAR -->
   <nav class="tabbar">
     <button class="tab" data-tab="hoy">
       <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -1462,11 +621,9 @@ main {
 </div>
 
 <script>
-// =============== DATA ===============
 const DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 const DIAS_SHORT = ['DOM','LUN','MAR','MIE','JUE','VIE','SAB'];
 
-// Diet and Workout objects remain the exact same size/contents as yours...
 const DIET = {
   'Lunes': {
     totales: { p: 259, c: 172, g: 37, k: 2098 },
@@ -1743,119 +900,245 @@ const DIET = {
   }
 };
 
+// ============================================================
+// WORKOUTS — HOME EDITION
+// Equipo: 2 mancuernas 25 lb (~11.3 kg c/u) · Rueda abdominal
+//         · Tapete · Cuerda inalámbrica · Tabla para lagartijas
+// Estrategia con peso ligero: TEMPO LENTO, ALTO VOLUMEN,
+//         UNILATERAL, MECÁNICA DROP, PRE-FATIGA, RIR 0-1 + HIIT
+// ============================================================
 const WORKOUTS = {
   'Lunes': {
-    nombre: 'PUSH', enfoque: 'Pecho · Hombros · Tríceps',
+    nombre: 'PUSH', enfoque: 'Pecho · Hombros · Tríceps + HIIT',
+    equipo: ['🏋️ Mancuernas 25lb', '📏 Tabla', '🪢 Cuerda', '🧘 Tapete'],
     bloques: [
-      { titulo: 'Bloque A — Compuestos pesados', tag: 'PESADO', tagClass: 'heavy',
+      { titulo: 'Calentamiento', tag: 'WARM', tagClass: '',
         ejercicios: [
-          { n: 'Press inclinado con mancuernas (30°)', sets: 4, reps: '8-10', rir: 'RIR 2', rest: 120, notas: 'Foco V-Taper. Codos 45° del torso, rango completo. Ejercicio prioritario.' },
-          { n: 'Press militar sentado con mancuernas', sets: 4, reps: '8-10', rir: 'RIR 2', rest: 120, notas: 'Espalda apoyada, no bloquear codos arriba.' },
-          { n: 'Press banca plano con barra', sets: 3, reps: '6-8', rir: 'RIR 2', rest: 150, notas: 'Escápulas retraídas, barra al esternón.' }
+          { n: 'Cuerda inalámbrica ritmo suave', sets: 1, reps: '3 min', rir: '', rest: 60, notas: 'Activar hombros, subir pulso. Círculos de brazos al final.' }
         ]},
-      { titulo: 'Bloque B — Aislamiento', tag: 'AISLAR', tagClass: 'iso',
+      { titulo: 'Bloque A — Compuestos (tempo 3-1-2)', tag: 'PESADO', tagClass: 'heavy',
         ejercicios: [
-          { n: 'Aperturas inclinadas', sets: 3, reps: '12-15', rir: 'RIR 1', rest: 90, notas: 'Estiramiento profundo, codos semiflexionados.' },
-          { n: 'Elevaciones laterales', sets: 4, reps: '12-15', rir: 'RIR 0', rest: 60, notas: 'Pinky up, sin balanceo. Anchura de hombro.' },
-          { n: 'Pájaros / Reverse fly', sets: 3, reps: '15', rir: 'RIR 0', rest: 60 },
-          { n: 'Tríceps cuerda en polea', sets: 3, reps: '12-15', rir: 'RIR 0', rest: 60, notas: 'Codos pegados, abrir al final.' },
-          { n: 'Extensión de tríceps overhead', sets: 3, reps: '10-12', rir: 'RIR 0', rest: 60, notas: 'Cabeza larga del tríceps.' }
+          { n: 'Lagartijas en tabla agarre neutro', sets: 4, reps: '8-12', rir: 'RIR 1', rest: 90,
+            notas: 'Rango profundo gracias a la tabla. Si no aguantas, eleva las manos sobre la tabla apoyada en silla. Bajar 3 seg, pausar 1 seg, subir explosivo. PRIORITARIO.' },
+          { n: 'Press pecho en piso con mancuernas', sets: 4, reps: '12-15', rir: 'RIR 1', rest: 90,
+            notas: 'Codos paran al tocar piso (pausa 1 seg) → explotar arriba. Rango limitado por piso protege hombros.' },
+          { n: 'Press hombro sentado con mancuernas', sets: 4, reps: '10-12', rir: 'RIR 1', rest: 90,
+            notas: 'Espalda apoyada en pared o silla firme. No bloquear codos arriba.' },
+          { n: 'Lagartijas diamante (tríceps) en tabla', sets: 3, reps: 'AMRAP', rir: 'RIR 0', rest: 75,
+            notas: 'Manos juntas formando diamante. Dejar 1-2 reps. Si fallas, hazlas con rodillas.' }
         ]},
-      { titulo: 'Bloque C — Abs', tag: 'ABS', tagClass: '',
+      { titulo: 'Bloque B — Aislamiento (RIR 0)', tag: 'AISLAR', tagClass: 'iso',
         ejercicios: [
-          { n: 'Crunches con peso (5-10 kg)', sets: 4, reps: '12-15', rir: '', rest: 45 },
-          { n: 'Elevación de piernas colgado', sets: 3, reps: '10-12', rir: '', rest: 60 },
-          { n: 'Plancha con peso', sets: 2, reps: '45 s', rir: '', rest: 45 }
+          { n: 'Aperturas con mancuernas en piso', sets: 3, reps: '12-15', rir: 'RIR 0', rest: 60,
+            notas: 'Codos semiflexionados, estiramiento profundo, contracción al cerrar.' },
+          { n: 'Elevaciones laterales con mecánica drop', sets: 4, reps: '12-15 + 8 inclinado', rir: 'RIR 0', rest: 60,
+            notas: 'Cuando falles las laterales, inclínate al frente y haz 8 más en pájaros. CLAVE V-Taper.' },
+          { n: 'Pájaros (rear delt fly) inclinado', sets: 3, reps: '15', rir: 'RIR 0', rest: 60,
+            notas: 'Tronco a 45°, codos a la altura del hombro, apretar omóplatos.' },
+          { n: 'Tríceps overhead 1 mancuerna 2 manos', sets: 3, reps: '12-15', rir: 'RIR 0', rest: 60,
+            notas: 'Cabeza larga del tríceps. Codos pegados a la cabeza.' },
+          { n: 'Patada de tríceps inclinado', sets: 3, reps: '15 c/brazo', rir: 'RIR 0', rest: 50,
+            notas: 'Codo fijo arriba, solo extiende el antebrazo. Apretar 1 seg arriba.' }
+        ]},
+      { titulo: 'Bloque C — HIIT 12 min', tag: 'HIIT', tagClass: 'hiit',
+        ejercicios: [
+          { n: 'Circuito EMOM (Every Minute On the Minute)', sets: 4, reps: '4 rondas × 3 min', rir: '', rest: 0,
+            notas: 'Ronda: Min 1 → Cuerda 30s rápida + 30s pausa | Min 2 → Burpees x8 + descanso restante | Min 3 → Mountain climbers 30s + 30s pausa. Repetir 4 veces.' }
+        ]},
+      { titulo: 'Bloque D — Abs', tag: 'ABS', tagClass: '',
+        ejercicios: [
+          { n: 'Rueda abdominal de rodillas', sets: 4, reps: '8-10', rir: '', rest: 60,
+            notas: 'Abdomen contraído todo el rango. No dejes que la cadera se hunda.' },
+          { n: 'Crunches con mancuerna en pecho', sets: 4, reps: '15', rir: '', rest: 45,
+            notas: 'Mancuerna abrazada al pecho. Subir solo escápulas, no toda la espalda.' },
+          { n: 'Elevación de piernas en piso', sets: 3, reps: '12', rir: '', rest: 60,
+            notas: 'Manos bajo glúteos, bajar piernas controlado sin tocar suelo.' }
         ]}
     ]
   },
+
   'Martes': {
-    nombre: 'PULL', enfoque: 'Espalda · Bíceps',
+    nombre: 'PULL', enfoque: 'Espalda · Bíceps + HIIT',
+    equipo: ['🏋️ Mancuernas 25lb', '🪢 Cuerda', '🧘 Tapete'],
     bloques: [
-      { titulo: 'Bloque A — Compuestos pesados', tag: 'PESADO', tagClass: 'heavy',
+      { titulo: 'Calentamiento', tag: 'WARM', tagClass: '',
         ejercicios: [
-          { n: 'Dominadas o Jalón al pecho', sets: 4, reps: '8-10', rir: 'RIR 2', rest: 120, notas: 'Si hace dominadas, peso corporal. Si jalón, agarre prono ancho.' },
-          { n: 'Remo con barra (Pendlay)', sets: 4, reps: '8-10', rir: 'RIR 2', rest: 120, notas: 'Espalda neutra, tirar al ombligo.' },
-          { n: 'Remo con mancuerna a 1 brazo', sets: 3, reps: '10-12', rir: 'RIR 1', rest: 90, notas: 'Apoyar rodilla en banca, codo cerca del cuerpo.' }
+          { n: 'Cuerda inalámbrica ritmo suave', sets: 1, reps: '3 min', rir: '', rest: 60,
+            notas: 'Movilidad de hombros y cadera al final.' }
         ]},
-      { titulo: 'Bloque B — Aislamiento', tag: 'AISLAR', tagClass: 'iso',
+      { titulo: 'Bloque A — Espalda (sin barra/dominadas)', tag: 'PESADO', tagClass: 'heavy',
         ejercicios: [
-          { n: 'Pullover en polea alta', sets: 3, reps: '12-15', rir: 'RIR 1', rest: 90, notas: 'Brazos casi rectos, foco en dorsal.' },
-          { n: 'Curl con barra (recta o Z)', sets: 4, reps: '10-12', rir: 'RIR 0-1', rest: 75 },
-          { n: 'Curl martillo con mancuernas', sets: 3, reps: '12-15', rir: 'RIR 0', rest: 60, notas: 'Brachialis y antebrazo.' },
-          { n: 'Face pulls con cuerda', sets: 3, reps: '15-20', rir: 'RIR 0', rest: 60, notas: 'Cápsula posterior + postura.' }
+          { n: 'Renegade rows (remo en plancha alterno)', sets: 4, reps: '8 c/lado', rir: 'RIR 1', rest: 90,
+            notas: 'Posición de plancha con mancuernas, jala una al ombligo sin rotar la cadera. Doble función: core + dorsal.' },
+          { n: 'Remo a 1 brazo apoyado en silla', sets: 4, reps: '12 c/brazo', rir: 'RIR 1', rest: 75,
+            notas: 'Apoya rodilla y mano libre en silla/sofá. Codo cerca del cuerpo, jala hasta cadera. Rango lento de 3 seg al bajar.' },
+          { n: 'Pullover con 1 mancuerna acostado', sets: 4, reps: '12-15', rir: 'RIR 1', rest: 75,
+            notas: 'Acostado en piso, mancuerna sostenida con ambas manos. Brazos casi rectos, foco en dorsal-pectoral.' },
+          { n: 'Remo bilateral inclinado (Pendlay style)', sets: 3, reps: '12', rir: 'RIR 1', rest: 75,
+            notas: 'Inclinado 45°, espalda neutra, jalar al estómago. Apretar omóplatos.' }
         ]},
-      { titulo: 'Bloque C — Abs', tag: 'ABS', tagClass: '',
+      { titulo: 'Bloque B — Hombro posterior + bíceps', tag: 'AISLAR', tagClass: 'iso',
         ejercicios: [
-          { n: 'Crunches en polea (cable)', sets: 3, reps: '15', rir: '', rest: 45 },
-          { n: 'Elevación de rodillas colgado', sets: 3, reps: '12', rir: '', rest: 60 }
+          { n: 'Pájaros (rear delt fly)', sets: 4, reps: '15', rir: 'RIR 0', rest: 60,
+            notas: 'Volumen alto. Critical para postura y V-Taper.' },
+          { n: 'Curl alterno con mancuernas (tempo 3-0-1)', sets: 4, reps: '10 c/brazo', rir: 'RIR 0', rest: 60,
+            notas: 'Bajar 3 seg, no balancear. Supinar muñeca al subir.' },
+          { n: 'Curl martillo simultáneo', sets: 3, reps: '12', rir: 'RIR 0', rest: 60,
+            notas: 'Brachialis y antebrazo. Codos pegados al torso.' },
+          { n: '21s curl bíceps', sets: 2, reps: '7+7+7', rir: 'RIR 0', rest: 90,
+            notas: '7 abajo (de 0 a 90°) + 7 arriba (de 90° a tope) + 7 completos. Quemador brutal.' },
+          { n: 'Curl concentrado', sets: 3, reps: '12 c/brazo', rir: 'RIR 0', rest: 50,
+            notas: 'Codo apoyado en muslo interno. Foco máximo, sin balanceo.' }
+        ]},
+      { titulo: 'Bloque C — HIIT 10 min', tag: 'HIIT', tagClass: 'hiit',
+        ejercicios: [
+          { n: 'Tabata cuerda + squat jumps', sets: 10, reps: '30s on / 30s off', rir: '', rest: 30,
+            notas: 'Ronda impar: cuerda alta intensidad. Ronda par: squat jumps. 10 rondas total = 10 minutos.' }
+        ]},
+      { titulo: 'Bloque D — Abs', tag: 'ABS', tagClass: '',
+        ejercicios: [
+          { n: 'Rueda abdominal de rodillas', sets: 3, reps: '8', rir: '', rest: 75,
+            notas: 'Más cargada hoy. Si dominas la rodilla, intenta 1 rep desde pies.' },
+          { n: 'Crunches en piso con peso', sets: 3, reps: '20', rir: '', rest: 45,
+            notas: 'Mancuerna en pecho. Mantener tensión todo el rango.' }
         ]}
     ]
   },
+
   'Miércoles': {
-    nombre: 'LOWER', enfoque: 'Pierna · Glúteo',
+    nombre: 'LOWER', enfoque: 'Pierna · Glúteo + HIIT',
+    equipo: ['🏋️ Mancuernas 25lb', '🪢 Cuerda', '🧘 Tapete'],
     bloques: [
-      { titulo: 'Bloque A — Compuestos pesados', tag: 'PESADO', tagClass: 'heavy',
+      { titulo: 'Calentamiento', tag: 'WARM', tagClass: '',
         ejercicios: [
-          { n: 'Sentadilla con barra', sets: 4, reps: '6-8', rir: 'RIR 2-3', rest: 150, notas: 'Profundidad muslo paralelo o más. SNC alto, RIR conservador.' },
-          { n: 'Peso muerto rumano (RDL)', sets: 4, reps: '8-10', rir: 'RIR 2', rest: 120, notas: 'Cadera atrás, espalda neutra, sentir isquio.' },
-          { n: 'Press de pierna', sets: 3, reps: '10-12', rir: 'RIR 1', rest: 120, notas: 'Pies medio-alto en plataforma para foco glúteo.' }
+          { n: 'Cuerda inalámbrica + movilidad cadera', sets: 1, reps: '3 min', rir: '', rest: 60,
+            notas: 'Sentadillas sin peso, balanceo de pierna, círculos de cadera.' }
         ]},
-      { titulo: 'Bloque B — Aislamiento', tag: 'AISLAR', tagClass: 'iso',
+      { titulo: 'Bloque A — Compuestos pierna', tag: 'PESADO', tagClass: 'heavy',
         ejercicios: [
-          { n: 'Curl femoral acostado', sets: 3, reps: '12-15', rir: 'RIR 1', rest: 75 },
-          { n: 'Extensión de cuádriceps', sets: 3, reps: '12-15', rir: 'RIR 0', rest: 75, notas: 'Pausa arriba 1 segundo.' },
-          { n: 'Elevación de talones (gemelo)', sets: 4, reps: '15-20', rir: 'RIR 0', rest: 60, notas: 'Rango completo.' },
-          { n: 'Abductor en máquina', sets: 3, reps: '15-20', rir: 'RIR 0', rest: 60, notas: 'Glúteo medio, pega del V-Taper.' }
+          { n: 'Sentadilla goblet (1 mancuerna al pecho)', sets: 4, reps: '12-15', rir: 'RIR 2', rest: 90,
+            notas: 'Mancuerna pegada al pecho, sentadilla profunda. Tempo 3 seg al bajar. Si 25lb se siente fácil, agarra las 2 mancuernas, una con cada mano colgando.' },
+          { n: 'Búlgaras (split squat) con mancuernas', sets: 4, reps: '10 c/pierna', rir: 'RIR 1', rest: 75,
+            notas: 'Pie trasero en silla/sofá. Mancuernas a los costados. Tronco ligeramente inclinado para foco glúteo.' },
+          { n: 'Peso muerto rumano con mancuernas', sets: 4, reps: '12', rir: 'RIR 1', rest: 90,
+            notas: 'Cadera atrás, mancuernas pegadas a la pierna, espalda neutra. Sentir isquio.' },
+          { n: 'Hip thrust en piso con mancuernas', sets: 4, reps: '15', rir: 'RIR 1', rest: 75,
+            notas: 'Espalda alta apoyada en sofá/cama. 1 mancuerna sobre cadera (con almohada). Empujar y apretar glúteo 1 seg arriba.' }
+        ]},
+      { titulo: 'Bloque B — Volumen unilateral', tag: 'AISLAR', tagClass: 'iso',
+        ejercicios: [
+          { n: 'Sentadilla sumo profunda', sets: 3, reps: '15', rir: 'RIR 0', rest: 60,
+            notas: 'Pies anchos, puntas afuera. 1 mancuerna entre piernas. Foco aductores y glúteo.' },
+          { n: 'Zancadas caminando con mancuernas', sets: 3, reps: '10 c/pierna', rir: 'RIR 0', rest: 75,
+            notas: 'Pasos largos, rodilla trasera baja al piso sin tocar.' },
+          { n: 'Patada de glúteo unilateral en 4 puntos', sets: 3, reps: '15 c/lado', rir: 'RIR 0', rest: 45,
+            notas: 'En cuatro apoyos, mancuerna detrás de la rodilla. Empujar al techo apretando glúteo.' },
+          { n: 'Elevación de talones con mancuernas', sets: 4, reps: '20', rir: 'RIR 0', rest: 45,
+            notas: 'De pie, mancuernas a los costados. Subir lento, pausa 1 seg arriba.' }
+        ]},
+      { titulo: 'Bloque C — HIIT 12 min', tag: 'HIIT', tagClass: 'hiit',
+        ejercicios: [
+          { n: 'Circuito quema-grasa 5 rondas', sets: 5, reps: '~2:30 min/ronda', rir: '', rest: 30,
+            notas: 'Por ronda: Cuerda 60s → Squat jumps 15 → Burpees 10 → Descanso 30s. 5 rondas = 12 min aprox.' }
+        ]},
+      { titulo: 'Bloque D — Core', tag: 'ABS', tagClass: '',
+        ejercicios: [
+          { n: 'Plancha frontal', sets: 3, reps: '45 s', rir: '', rest: 45,
+            notas: 'Cuerpo recto, abdomen apretado, glúteos contraídos.' }
         ]}
     ]
   },
+
   'Jueves': {
-    nombre: 'PUSH-FOCUS', enfoque: 'Hombros prioritario · Pecho · Tríceps',
+    nombre: 'PUSH-FOCUS', enfoque: 'Hombros prioritario · Pecho · Tríceps + HIIT',
+    equipo: ['🏋️ Mancuernas 25lb', '📏 Tabla', '🪢 Cuerda', '🧘 Tapete'],
     bloques: [
-      { titulo: 'Bloque A — Compuestos pesados', tag: 'PESADO', tagClass: 'heavy',
+      { titulo: 'Calentamiento', tag: 'WARM', tagClass: '',
         ejercicios: [
-          { n: 'Press militar de pie con barra', sets: 4, reps: '6-8', rir: 'RIR 2', rest: 150, notas: 'Glúteos contraídos, no arquear.' },
-          { n: 'Press inclinado con mancuernas', sets: 3, reps: '8-10', rir: 'RIR 2', rest: 120 }
+          { n: 'Cuerda + rotaciones de hombro', sets: 1, reps: '3 min', rir: '', rest: 60,
+            notas: 'Activación específica de hombro: pájaros sin peso, círculos.' }
         ]},
-      { titulo: 'Bloque B — Aislamiento (foco hombro)', tag: 'AISLAR', tagClass: 'iso',
+      { titulo: 'Bloque A — Compuestos hombro/pecho', tag: 'PESADO', tagClass: 'heavy',
         ejercicios: [
-          { n: 'Elevaciones laterales (MEGA SERIES)', sets: 5, reps: '12-15', rir: 'RIR 0', rest: 60, notas: '5 series de volumen alto. Clave para anchura.' },
-          { n: 'Press Arnold', sets: 3, reps: '10-12', rir: 'RIR 1', rest: 90 },
-          { n: 'Cruces en polea (cross over)', sets: 3, reps: '12-15', rir: 'RIR 1', rest: 75, notas: 'Polea alta para pecho inferior, baja para superior.' },
-          { n: 'Tríceps en polea cuerda', sets: 3, reps: '12-15', rir: 'RIR 0', rest: 60 },
-          { n: 'Fondos en máquina asistidos', sets: 3, reps: 'AMRAP', rir: 'RIR 1', rest: 90 }
+          { n: 'Press hombro de pie con mancuernas', sets: 4, reps: '8-10', rir: 'RIR 1', rest: 105,
+            notas: 'Glúteos y abdomen apretados, no arquear espalda. Si muy fácil, tempo 3-1-1.' },
+          { n: 'Press Arnold sentado', sets: 4, reps: '10-12', rir: 'RIR 1', rest: 90,
+            notas: 'Empieza palmas hacia ti, rota afuera al subir. Trabaja anterior y medial.' },
+          { n: 'Press de pecho en piso (tempo 3-1-2)', sets: 3, reps: '12', rir: 'RIR 1', rest: 90,
+            notas: 'Codos a 45°, pausa al tocar piso, explotar arriba.' }
         ]},
-      { titulo: 'Bloque C — Abs', tag: 'ABS', tagClass: '',
+      { titulo: 'Bloque B — HOMBRO MEGA-VOLUMEN', tag: 'AISLAR', tagClass: 'iso',
         ejercicios: [
-          { n: 'Weighted crunches', sets: 4, reps: '15', rir: '', rest: 45 },
-          { n: 'Elevación de piernas', sets: 3, reps: '12', rir: '', rest: 60 }
+          { n: 'Elevaciones laterales — Set 1: estándar', sets: 1, reps: '15', rir: 'RIR 0', rest: 50,
+            notas: 'Pinky up, sin balanceo.' },
+          { n: 'Elevaciones laterales — Set 2: drop set', sets: 1, reps: '12 + 8 inclinado', rir: 'RIR 0', rest: 50,
+            notas: 'Cuando falles laterales, hazte pájaros sin descanso.' },
+          { n: 'Elevaciones laterales — Set 3: 21s', sets: 1, reps: '7+7+7', rir: 'RIR 0', rest: 60,
+            notas: '7 abajo (0-90°) + 7 arriba (90°-tope) + 7 completos.' },
+          { n: 'Elevaciones laterales — Set 4 unilateral', sets: 1, reps: '15 c/brazo', rir: 'RIR 0', rest: 60,
+            notas: 'Una mano agarra algo fijo, la otra ejecuta. Mejor concentración.' },
+          { n: 'Elevaciones laterales — Set 5 lentas', sets: 1, reps: '12', rir: 'RIR 0', rest: 60,
+            notas: 'Subir 3 seg, bajar 3 seg. Quemador final.' },
+          { n: 'Elevaciones frontales alternas', sets: 3, reps: '12', rir: 'RIR 0', rest: 50,
+            notas: 'Hasta altura de ojos, pausa arriba.' },
+          { n: 'Pájaros con tempo (2 seg arriba)', sets: 4, reps: '15', rir: 'RIR 0', rest: 50,
+            notas: 'Apretar 2 seg en la contracción.' }
+        ]},
+      { titulo: 'Bloque C — Tríceps cierre', tag: 'AISLAR', tagClass: 'iso',
+        ejercicios: [
+          { n: 'Lagartijas con palmas juntas (tabla)', sets: 3, reps: 'AMRAP', rir: 'RIR 0', rest: 75,
+            notas: 'Manos juntas en la tabla. Codos pegados al cuerpo. Si fallas, baja a rodillas.' },
+          { n: 'Tríceps overhead 1 mancuerna', sets: 3, reps: '12-15', rir: 'RIR 0', rest: 60 },
+          { n: 'Patadas de tríceps', sets: 3, reps: '15 c/brazo', rir: 'RIR 0', rest: 45 }
+        ]},
+      { titulo: 'Bloque D — HIIT 10 min Tabata', tag: 'HIIT', tagClass: 'hiit',
+        ejercicios: [
+          { n: 'Tabata 8 rondas (20s on / 10s off)', sets: 8, reps: '20s/10s × 4 min', rir: '', rest: 0,
+            notas: '4 min de tabata cuerda. Pausa 1 min. 4 min de tabata burpees. Total ~10 min.' }
+        ]},
+      { titulo: 'Bloque E — Abs', tag: 'ABS', tagClass: '',
+        ejercicios: [
+          { n: 'Rueda abdominal de rodillas', sets: 4, reps: '8-10', rir: '', rest: 60 },
+          { n: 'Bicicleta (alternar codo a rodilla)', sets: 3, reps: '30 (15 c/lado)', rir: '', rest: 45,
+            notas: 'Codo derecho a rodilla izquierda y viceversa. Lento y controlado.' }
         ]}
     ]
   },
+
   'Viernes': {
-    nombre: 'FULL-UPPER LIGERO', enfoque: 'Tronco completo · Volumen moderado',
+    nombre: 'FULL-UPPER LIGERO', enfoque: 'Tronco completo · HIIT LARGO',
+    equipo: ['🏋️ Mancuernas 25lb', '🪢 Cuerda', '🧘 Tapete'],
     bloques: [
-      { titulo: 'Bloque A — Empuje', tag: 'PESADO', tagClass: 'heavy',
+      { titulo: 'Calentamiento', tag: 'WARM', tagClass: '',
         ejercicios: [
-          { n: 'Press banca con mancuernas', sets: 3, reps: '10-12', rir: 'RIR 2', rest: 90 },
-          { n: 'Press hombro en máquina', sets: 3, reps: '10-12', rir: 'RIR 1', rest: 90 }
+          { n: 'Cuerda inalámbrica', sets: 1, reps: '3 min', rir: '', rest: 60 }
         ]},
-      { titulo: 'Bloque B — Tracción', tag: 'PESADO', tagClass: 'heavy',
+      { titulo: 'Bloque A — Empuje ligero', tag: 'PESADO', tagClass: 'heavy',
         ejercicios: [
-          { n: 'Remo en polea baja', sets: 3, reps: '10-12', rir: 'RIR 2', rest: 90 },
-          { n: 'Jalón al pecho agarre cerrado', sets: 3, reps: '12', rir: 'RIR 1', rest: 75 }
+          { n: 'Press pecho mancuernas en piso', sets: 3, reps: '12', rir: 'RIR 2', rest: 75,
+            notas: 'Día ligero, no buscar fallo.' },
+          { n: 'Press hombro sentado', sets: 3, reps: '12', rir: 'RIR 2', rest: 75 }
+        ]},
+      { titulo: 'Bloque B — Tracción ligera', tag: 'PESADO', tagClass: 'heavy',
+        ejercicios: [
+          { n: 'Remo a 1 brazo', sets: 3, reps: '12 c/brazo', rir: 'RIR 2', rest: 60 },
+          { n: 'Pullover con mancuerna', sets: 3, reps: '15', rir: 'RIR 2', rest: 60 }
         ]},
       { titulo: 'Bloque C — Aislamiento', tag: 'AISLAR', tagClass: 'iso',
         ejercicios: [
-          { n: 'Elevaciones laterales', sets: 3, reps: '15', rir: 'RIR 1', rest: 60 },
-          { n: 'Curl bíceps en polea', sets: 3, reps: '12-15', rir: 'RIR 0', rest: 60 },
-          { n: 'Extensión de tríceps cuerda', sets: 3, reps: '12-15', rir: 'RIR 0', rest: 60 }
+          { n: 'Elevaciones laterales', sets: 3, reps: '15', rir: 'RIR 1', rest: 50 },
+          { n: 'Curl bíceps simultáneo', sets: 3, reps: '12', rir: 'RIR 1', rest: 50 },
+          { n: 'Tríceps overhead', sets: 3, reps: '12', rir: 'RIR 1', rest: 50 }
         ]},
-      { titulo: 'Bloque D — Abs / Core', tag: 'ABS', tagClass: '',
+      { titulo: 'Bloque D — HIIT 20 min (Quema-grasa)', tag: 'HIIT', tagClass: 'hiit',
         ejercicios: [
-          { n: 'Plancha frontal', sets: 3, reps: '45 s', rir: '', rest: 45 },
-          { n: 'Mountain climbers', sets: 3, reps: '30 s', rir: '', rest: 45 }
+          { n: 'Circuito 6 rondas (~3 min c/u)', sets: 6, reps: '6 rondas', rir: '', rest: 45,
+            notas: 'Por ronda: Cuerda 60s → Lagartijas 8 → Squat jumps 12 → Mountain climbers 30s → Descanso 45s. Es el HIIT más largo de la semana, donde quemas más calorías.' }
+        ]},
+      { titulo: 'Bloque E — Abs ligero', tag: 'ABS', tagClass: '',
+        ejercicios: [
+          { n: 'Rueda abdominal', sets: 3, reps: '8', rir: '', rest: 60 },
+          { n: 'Plancha frontal', sets: 3, reps: '45 s', rir: '', rest: 45 }
         ]}
     ]
   }
@@ -1926,11 +1209,10 @@ const SHOPPING = [
 
 // =============== STATE ===============
 const today = new Date();
-const dayOfWeek = today.getDay(); // 0=Dom, 1=Lun...
+const dayOfWeek = today.getDay();
 let selectedDayIdx = dayOfWeek;
 const dateKey = today.toISOString().slice(0,10);
 
-// Active Tab Persistence
 let currentTab = localStorage.getItem('le2026_tab') || 'hoy';
 
 const STORE_KEY = 'le2026';
@@ -1946,13 +1228,11 @@ if (!store.shopping) store.shopping = {};
 if (!store.daily) store.daily = {};
 if (!store.daily[dateKey]) store.daily[dateKey] = { meals: {}, sets: {}, water: 0 };
 
-// Auto-seed baseline weight
 if (store.weights.length === 0) {
   store.weights.push({ date: '2026-05-03', kg: 100.0 });
   saveStore(store);
 }
 
-// Expected weekly trajectory toward 85 kg by July 20, 2026
 const TRAJECTORY = [
   { date: '2026-05-03', kg: 100.0, label: 'Sem 0' },
   { date: '2026-05-10', kg: 98.5,  label: 'Sem 1' },
@@ -1968,7 +1248,6 @@ const TRAJECTORY = [
   { date: '2026-07-19', kg: 85.0,  label: 'Sem 11 🎯' },
 ];
 
-// =============== HEADER + DAY SELECTOR ===============
 const months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 document.getElementById('today-stamp').textContent =
   `${DIAS_SHORT[dayOfWeek]} · ${String(today.getDate()).padStart(2,'0')} ${months[today.getMonth()]} ${today.getFullYear()}`;
@@ -1976,7 +1255,7 @@ document.getElementById('today-stamp').textContent =
 function renderDaySelector() {
   const sel = document.getElementById('day-selector');
   sel.innerHTML = '';
-  const dayMap = [1,2,3,4,5,6,0]; // Lun a Dom
+  const dayMap = [1,2,3,4,5,6,0];
   dayMap.forEach(idx => {
     const btn = document.createElement('button');
     btn.className = 'day-btn';
@@ -1988,7 +1267,6 @@ function renderDaySelector() {
   });
 }
 
-// =============== TABS ===============
 document.querySelectorAll('.tab').forEach(t => {
   t.onclick = () => goTab(t.dataset.tab);
 });
@@ -2001,7 +1279,6 @@ function goTab(name) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// =============== DIET RENDER ===============
 function renderDiet() {
   const dia = DIAS[selectedDayIdx];
   document.getElementById('diet-day-label').textContent = `— ${dia.toUpperCase()} —`;
@@ -2063,10 +1340,7 @@ function renderDiet() {
       if (!ds.meals) ds.meals = {};
       ds.meals[key] = !ds.meals[key];
       saveStore(store);
-      
-      // Haptic feedback
       if (navigator.vibrate) navigator.vibrate(50);
-
       renderDiet();
       renderHoy();
       if (ds.meals[key]) toast('Comida registrada ✓');
@@ -2074,7 +1348,6 @@ function renderDiet() {
   });
 }
 
-// =============== WORKOUT RENDER ===============
 function renderWorkout() {
   const dia = DIAS[selectedDayIdx];
   document.getElementById('train-day-label').textContent = `— ${dia.toUpperCase()} —`;
@@ -2086,9 +1359,14 @@ function renderWorkout() {
       <div class="rest-day">
         <div class="rest-emoji">🧘</div>
         <div class="rest-title">Día de descanso</div>
-        <div class="rest-desc">Sin entreno hoy. Objetivo NEAT: 8,000–12,000 pasos. Si te sientes cargado, foam roller + estiramiento ligero.</div>
+        <div class="rest-desc">Sin entreno hoy. Objetivo NEAT: 8,000–12,000 pasos. Si te sientes cargado, foam roller + estiramiento ligero. Caminata después de comer ayuda a la sensibilidad a la insulina.</div>
       </div>`;
     return;
+  }
+
+  let equipoHtml = '';
+  if (w.equipo && w.equipo.length) {
+    equipoHtml = `<div style="margin-bottom:14px">${w.equipo.map(e => `<span class="equipment-pill">${e}</span>`).join('')}</div>`;
   }
 
   let html = `
@@ -2098,7 +1376,8 @@ function renderWorkout() {
         <div class="day-name">${w.nombre}</div>
         <div class="day-meta">${w.enfoque} · 5:00 AM</div>
       </div>
-    </div>`;
+    </div>
+    ${equipoHtml}`;
 
   w.bloques.forEach((bloque, bi) => {
     html += `<div style="margin:18px 0 8px;font-size:11px;font-weight:800;letter-spacing:0.1em;color:var(--text-muted);text-transform:uppercase">${bloque.titulo}</div>`;
@@ -2113,7 +1392,7 @@ function renderWorkout() {
             <div class="exercise-tag ${bloque.tagClass}">${bloque.tag}</div>
             <div class="exercise-info">
               <div class="exercise-name">${ex.n}</div>
-              <div class="exercise-spec"><strong>${ex.sets}×${ex.reps}</strong> · ${ex.rir || ''} · descanso ${ex.rest}s</div>
+              <div class="exercise-spec"><strong>${ex.sets}×${ex.reps}</strong>${ex.rir ? ' · ' + ex.rir : ''} · descanso ${ex.rest}s</div>
             </div>
             <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg>
           </div>
@@ -2137,26 +1416,25 @@ function renderWorkout() {
   cont.querySelectorAll('[data-set]').forEach(btn => {
     btn.onclick = (e) => {
       e.stopPropagation();
-      const [d, bi, ei, si] = btn.dataset.set.split('-');
-      const exKey = `${d}-${bi}-${ei}`;
+      const parts = btn.dataset.set.split('-');
+      const si = parts.pop();
+      const exKey = parts.join('-');
       const ds = store.daily[dateKey];
       if (!ds.sets) ds.sets = {};
       if (!ds.sets[exKey]) ds.sets[exKey] = [];
       ds.sets[exKey][parseInt(si)] = !ds.sets[exKey][parseInt(si)];
       saveStore(store);
       btn.classList.toggle('done');
-      
+
       if (ds.sets[exKey][parseInt(si)]) {
-        // Haptic feedback
         if (navigator.vibrate) navigator.vibrate(30);
         const rest = parseInt(btn.dataset.rest);
-        startTimer(rest);
+        if (rest > 0) startTimer(rest);
       }
     };
   });
 }
 
-// =============== TIMER ===============
 let timerInt = null;
 let timerSec = 0;
 function startTimer(secs) {
@@ -2189,7 +1467,6 @@ function updateTimerDisplay() {
   if (timerSec <= 0) document.getElementById('timer-display').textContent = 'GO!';
 }
 
-// =============== SHOPPING ===============
 function renderShop() {
   const cont = document.getElementById('shop-list');
   let totalItems = 0, boughtItems = 0;
@@ -2233,17 +1510,13 @@ function renderShop() {
       const k = el.dataset.shop;
       store.shopping[k] = !store.shopping[k];
       saveStore(store);
-      
-      // Haptic feedback
       if (navigator.vibrate) navigator.vibrate(20);
-
       renderShop();
       renderHoy();
     };
   });
 }
 
-// =============== HOY (TODAY) ===============
 function renderHoy() {
   const ds = store.daily[dateKey] || { meals: {}, sets: {}, water: 0 };
 
@@ -2299,19 +1572,18 @@ function renderHoy() {
   const lastWeight = store.weights.length > 0 ? store.weights[store.weights.length - 1].kg : 100;
   document.getElementById('current-weight').textContent = lastWeight;
   const startW = store.weights.length > 0 ? store.weights[0].kg : 100;
-  const targetW = 85; // AJUSTADO A TU META
+  const targetW = 85;
   const totalLoss = startW - targetW;
   const currentLoss = startW - lastWeight;
   const pct = Math.max(0, Math.min(100, (currentLoss / totalLoss) * 100));
   document.getElementById('progress-fill').style.width = pct + '%';
   document.getElementById('progress-text').textContent = pct.toFixed(1) + '% completado';
-  
+
   const targetDate = new Date('2026-07-20');
   const weeks = Math.max(0, Math.round((targetDate - today) / (1000 * 60 * 60 * 24 * 7)));
   document.getElementById('weeks-left').textContent = weeks + ' semanas';
 }
 
-// =============== PROGRESO ===============
 function logWeight() {
   const inp = document.getElementById('weight-input');
   const v = parseFloat(inp.value);
@@ -2338,7 +1610,7 @@ function renderProgreso() {
 
   const allKgs = TRAJECTORY.map(t => t.kg).concat(store.weights.map(w => w.kg));
   const maxKg = Math.max(...allKgs);
-  const minKg = Math.min(...allKgs, 85); // AJUSTADO A TU META
+  const minKg = Math.min(...allKgs, 85);
   const range = Math.max(1, maxKg - minKg);
 
   TRAJECTORY.forEach((t, i) => {
@@ -2411,12 +1683,11 @@ function renderProgreso() {
   }).join('');
 }
 
-// =============== EXPORT / IMPORT / RESET ===============
 function exportData() {
   const data = {
     version: '2.0',
     exported: new Date().toISOString(),
-    user: 'Luis Enrique - LE2026',
+    user: 'Luis Enrique - LE2026 Home',
     store: store
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -2467,7 +1738,6 @@ function resetAllData() {
   toast('Datos reiniciados');
 }
 
-// =============== TOAST ===============
 function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -2475,7 +1745,6 @@ function toast(msg) {
   setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-// =============== INIT ===============
 function renderAll() {
   renderDaySelector();
   renderDiet();
@@ -2485,23 +1754,8 @@ function renderAll() {
   renderProgreso();
 }
 
-// Initialize and restore active tab
 renderAll();
 goTab(currentTab);
-
-if ('serviceWorker' in navigator) {
-  const swCode = `
-    self.addEventListener('install', e => self.skipWaiting());
-    self.addEventListener('activate', e => self.clients.claim());
-    self.addEventListener('fetch', e => {
-      e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
-    });
-  `;
-  try {
-    const blob = new Blob([swCode], { type: 'application/javascript' });
-    const url = URL.createObjectURL(blob);
-  } catch(e) {}
-}
 </script>
 
 </body>
